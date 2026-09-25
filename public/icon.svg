@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Background -->
+  <rect width="512" height="512" rx="112" fill="#fdfbf7"/>
+  <!-- Border -->
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="none" stroke="#e5e5d1" stroke-width="8"/>
+  <rect x="28" y="28" width="456" height="456" rx="84" fill="none" stroke="#5a5a40" stroke-width="2" stroke-dasharray="8,4"/>
+  
+  <!-- Stylized Map / Path -->
+  <path d="M 120 380 Q 200 350 256 256 T 392 132" fill="none" stroke="#a64d32" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 18" />
+  
+  <!-- Stylized Scroll / Book -->
+  <g transform="translate(136, 126)" stroke="#5a5a40" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M24 180c40-10 80-10 120 0 40-10 80-10 120 0V24c-40-10-80-10-120 0-40-10-80-10-120 0z" />
+    <path d="M144 24v160" />
+    <path d="M44 60h60M44 100h60M44 140h60" stroke-width="8" />
+    <path d="M164 60h60M164 100h60M164 140h60" stroke-width="8" />
+  </g>
+  
+  <!-- Styled location pins representing stations -->
+  <circle cx="120" cy="380" r="16" fill="#8a8a70" stroke="#fdfbf7" stroke-width="4"/>
+  <circle cx="256" cy="256" r="20" fill="#a64d32" stroke="#fdfbf7" stroke-width="4"/>
+  <circle cx="392" cy="132" r="16" fill="#5a5a40" stroke="#fdfbf7" stroke-width="4"/>
+</svg>

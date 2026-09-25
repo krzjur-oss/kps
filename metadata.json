@@ -1,0 +1,6 @@
+{
+  "name": "Krainy Pisma Świętego",
+  "description": "Interaktywny atlas biblijny przedstawiający trasy i wydarzenia Starego i Nowego Testamentu – od patriarchów, przez Wyjście z Egiptu i Ewangelie, po podróże św. Pawła.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
