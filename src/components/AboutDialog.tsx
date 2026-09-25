@@ -2,10 +2,8 @@ import { useState } from 'react';
 import { 
   X, 
   BookOpen, 
-  User, 
   ShieldCheck, 
   RefreshCw, 
-  ChevronRight, 
   Award, 
   Scale, 
   Heart,

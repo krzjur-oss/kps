@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Markdown from 'react-markdown';
 import { JourneyEvent, Journey } from '../data/journeysData';
 import { quizQuestions } from '../data/quizData';
@@ -10,8 +10,6 @@ import {
   ChevronRight, 
   Sparkles, 
   MapPin, 
-  Plus, 
-  ListRestart, 
   BookOpenCheck,
   Feather,
   ChevronDown,
@@ -46,16 +44,13 @@ function StoryIcon({ iconName, className }: { iconName: string, className?: stri
 
 // Custom story illustrations using SVG gradients and Lucide icons
 function StoryIllustration({ event, activeJourney }: { event: JourneyEvent; activeJourney: Journey }) {
-  let gradient = 'from-[#8a8a70]/20 to-[#8a8a70]/5 border-[#e5e5d1]';
   let accentColor = 'text-[#8a8a70] bg-[#fcfbf7]';
   let innerIcon = 'Sparkles';
 
   if (event.period === 'galilea' || event.period === 'cypr' || event.period === 'efez' || event.period === 'egipt' || event.period === 'exodus1') {
-    gradient = 'from-[#a64d32]/20 to-[#a64d32]/5 border-[#e5e5d1]';
     accentColor = 'text-[#a64d32] bg-[#fdfbf7]';
     innerIcon = 'Waves';
   } else if (event.period === 'podroz' || event.period === 'grecja' || event.period === 'powrot' || event.period === 'pizydia' || event.period === 'probawiary' || event.period === 'exodus3') {
-    gradient = 'from-[#5a5a40]/20 to-[#5a5a40]/5 border-[#e5e5d1]';
     accentColor = 'text-[#5a5a40] bg-[#fcfbf7]';
     innerIcon = 'Crown';
   }

@@ -9,7 +9,6 @@ import {
   ChevronRight, 
   Compass, 
   Layers,
-  Award,
   Sparkles
 } from 'lucide-react';
 

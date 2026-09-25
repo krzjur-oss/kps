@@ -3,6 +3,26 @@ import L from 'leaflet';
 import { JourneyEvent, Journey } from '../data/journeysData';
 import { Layers, Compass } from 'lucide-react';
 
+// Defensive runtime safeguard for Leaflet DomUtil
+if (typeof window !== 'undefined' && L && L.DomUtil) {
+  const origGetPos = L.DomUtil.getPosition;
+  if (origGetPos) {
+    L.DomUtil.getPosition = function (el: HTMLElement) {
+      if (!el) {
+        return new L.Point(0, 0);
+      }
+      return origGetPos.call(this, el);
+    };
+  }
+  const origSetPos = L.DomUtil.setPosition;
+  if (origSetPos) {
+    L.DomUtil.setPosition = function (el: HTMLElement, point: L.Point) {
+      if (!el) return;
+      origSetPos.call(this, el, point);
+    };
+  }
+}
+
 interface MapContainerProps {
   events: JourneyEvent[];
   activeEventId: number | null;
@@ -28,10 +48,21 @@ export default function MapContainer({
   const markersRef = useRef<{ [key: number]: L.Marker }>({});
   const polylineBackgroundRef = useRef<L.Polyline | null>(null);
   const polylineActiveRef = useRef<L.Polyline | null>(null);
+  const isFirstMount = useRef(true);
 
   // Initialize Map
   useEffect(() => {
     if (!mapDivRef.current) return;
+
+    if (mapRef.current) {
+      try {
+        mapRef.current.stop();
+        mapRef.current.remove();
+      } catch {
+        // ignore
+      }
+      mapRef.current = null;
+    }
 
     // Use selected journey's starting coordinates
     const map = L.map(mapDivRef.current, {
@@ -47,15 +78,23 @@ export default function MapContainer({
     // Add scale indicator
     L.control.scale({ position: 'bottomleft' }).addTo(map);
 
-    // Initial size invalidaton trigger to prevent gray tiles layout issue
-    setTimeout(() => {
-      map.invalidateSize();
+    // Initial size invalidation trigger to prevent gray tiles layout issue
+    const initTimer = setTimeout(() => {
+      if (mapRef.current && (mapRef.current as any)._mapPane) {
+        map.invalidateSize();
+      }
     }, 150);
 
     // Clean up on unmount
     return () => {
+      clearTimeout(initTimer);
       if (mapRef.current) {
-        mapRef.current.remove();
+        try {
+          mapRef.current.stop();
+          mapRef.current.remove();
+        } catch {
+          // ignore
+        }
         mapRef.current = null;
       }
     };
@@ -67,11 +106,15 @@ export default function MapContainer({
     if (!map) return;
 
     const timer = setTimeout(() => {
-      map.invalidateSize();
+      if (mapRef.current && (mapRef.current as any)._mapPane) {
+        map.invalidateSize();
+      }
     }, 200);
 
     const handleResize = () => {
-      map.invalidateSize();
+      if (mapRef.current && (mapRef.current as any)._mapPane) {
+        map.invalidateSize();
+      }
     };
 
     window.addEventListener('resize', handleResize);
@@ -83,8 +126,13 @@ export default function MapContainer({
 
   // Sync Map Viewport with dynamic Journey Selection Changes
   useEffect(() => {
+    if (isFirstMount.current) {
+      isFirstMount.current = false;
+      return;
+    }
+
     const map = mapRef.current;
-    if (!map) return;
+    if (!map || !(map as any)._mapPane) return;
 
     map.flyTo(activeJourney.mapCenter, activeJourney.mapZoom, {
       animate: true,
@@ -95,10 +143,14 @@ export default function MapContainer({
   // Handle Tile Theme
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
+    if (!map || !(map as any)._mapPane) return;
 
     if (tileLayerRef.current) {
-      map.removeLayer(tileLayerRef.current);
+      try {
+        map.removeLayer(tileLayerRef.current);
+      } catch {
+        // ignore
+      }
     }
 
     let url = '';
@@ -115,6 +167,16 @@ export default function MapContainer({
     const tileLayer = L.tileLayer(url, { attribution }).addTo(map);
     tileLayerRef.current = tileLayer;
   }, [mapTheme]);
+
+  // Helper to safely escape HTML special characters
+  const escapeHtml = (text: string | number): string => {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  };
 
   // Build Marker Helper
   const createCustomDivIcon = (event: JourneyEvent, isActive: boolean) => {
@@ -142,7 +204,7 @@ export default function MapContainer({
         <div class="relative ${sizeStyle} flex items-center justify-center">
           <span class="${pulseClass} absolute inset-0 rounded-full"></span>
           <span class="relative flex items-center justify-center rounded-full text-white shadow-md ${iconStyle} w-full h-full">
-            ${event.id}
+            ${escapeHtml(event.id)}
           </span>
         </div>
       `,
@@ -152,13 +214,21 @@ export default function MapContainer({
     });
   };
 
-  // Render/Update Markers
+  // Create Markers when events or journey changes
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
+    if (!map || !(map as any)._mapPane) return;
 
-    // Remove existing markers if any
-    Object.values(markersRef.current).forEach(m => map.removeLayer(m));
+    // Safely remove existing markers
+    Object.values(markersRef.current).forEach(m => {
+      try {
+        m.closeTooltip();
+        m.unbindTooltip();
+        m.remove();
+      } catch {
+        // ignore
+      }
+    });
     markersRef.current = {};
 
     events.forEach(event => {
@@ -170,13 +240,22 @@ export default function MapContainer({
 
       marker.addTo(map);
       
-      // Bind descriptive popup/tooltip
-      marker.bindTooltip(`
-        <div class="px-2 py-1 text-xs">
-          <div class="font-bold text-slate-800 text-center font-serif">${event.name}</div>
-          <div class="text-[10px] text-slate-500 font-semibold text-center mt-0.5">${event.locationName}</div>
-        </div>
-      `, { 
+      // Bind descriptive popup/tooltip using safe DOM element
+      const tooltipContainer = document.createElement('div');
+      tooltipContainer.className = 'px-2 py-1 text-xs';
+
+      const titleEl = document.createElement('div');
+      titleEl.className = 'font-bold text-slate-800 text-center font-serif';
+      titleEl.textContent = event.name;
+
+      const locEl = document.createElement('div');
+      locEl.className = 'text-[10px] text-slate-500 font-semibold text-center mt-0.5';
+      locEl.textContent = event.locationName;
+
+      tooltipContainer.appendChild(titleEl);
+      tooltipContainer.appendChild(locEl);
+
+      marker.bindTooltip(tooltipContainer, { 
         direction: 'top', 
         offset: [0, -10],
         opacity: 0.95,
@@ -189,19 +268,54 @@ export default function MapContainer({
 
       markersRef.current[event.id] = marker;
     });
-  }, [events, activeEventId]);
+
+    return () => {
+      Object.values(markersRef.current).forEach(m => {
+        try {
+          m.closeTooltip();
+          m.unbindTooltip();
+          m.remove();
+        } catch {
+          // ignore
+        }
+      });
+      markersRef.current = {};
+    };
+  }, [events, activeJourney.id]);
+
+  // Dynamically update marker visual states on activeEventId change without recreating layers
+  useEffect(() => {
+    events.forEach(event => {
+      const marker = markersRef.current[event.id];
+      if (marker) {
+        const isSelected = event.id === activeEventId;
+        marker.setIcon(createCustomDivIcon(event, isSelected));
+        marker.setZIndexOffset(isSelected ? 1000 : 0);
+      }
+    });
+  }, [activeEventId]);
 
   // Render Chronological Route Polyline
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
+    if (!map || !(map as any)._mapPane) return;
 
     // Clean up old polylines
     if (polylineBackgroundRef.current) {
-      map.removeLayer(polylineBackgroundRef.current);
+      try {
+        map.removeLayer(polylineBackgroundRef.current);
+      } catch {
+        // ignore
+      }
+      polylineBackgroundRef.current = null;
     }
     if (polylineActiveRef.current) {
-      map.removeLayer(polylineActiveRef.current);
+      try {
+        map.removeLayer(polylineActiveRef.current);
+      } catch {
+        // ignore
+      }
+      polylineActiveRef.current = null;
     }
 
     if (events.length === 0) return;
@@ -252,12 +366,33 @@ export default function MapContainer({
         }
       }
     }
+
+    return () => {
+      if (mapRef.current && (mapRef.current as any)._mapPane) {
+        if (polylineBackgroundRef.current) {
+          try {
+            mapRef.current.removeLayer(polylineBackgroundRef.current);
+          } catch {
+            // ignore
+          }
+          polylineBackgroundRef.current = null;
+        }
+        if (polylineActiveRef.current) {
+          try {
+            mapRef.current.removeLayer(polylineActiveRef.current);
+          } catch {
+            // ignore
+          }
+          polylineActiveRef.current = null;
+        }
+      }
+    };
   }, [events, activeEventId, showFullRoute, mapTheme]);
 
   // Zoom/Center to Active Event
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || activeEventId === null) return;
+    if (!map || !(map as any)._mapPane || activeEventId === null) return;
 
     const activeEvent = events.find(e => e.id === activeEventId);
     if (activeEvent) {

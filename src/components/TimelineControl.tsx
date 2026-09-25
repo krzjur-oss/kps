@@ -8,7 +8,6 @@ import {
   Timer, 
   RotateCcw, 
   Sparkles,
-  Award,
   Volume2,
   VolumeX
 } from 'lucide-react';
@@ -123,8 +122,9 @@ export default function TimelineControl({
   };
 
   const activeEvent = events.find(e => e.id === activeEventId) || null;
-  const progressPercent = activeEventId !== null 
-    ? ((events.findIndex(e => e.id === activeEventId) + 1) / events.length) * 100 
+  const activeEventIndex = activeEventId !== null ? events.findIndex(e => e.id === activeEventId) : -1;
+  const progressPercent = activeEventIndex !== -1 
+    ? ((activeEventIndex + 1) / events.length) * 100 
     : 0;
 
   return (
@@ -220,7 +220,7 @@ export default function TimelineControl({
           <div className="relative flex justify-between items-center z-10 select-none">
             {events.map((event, index) => {
               const isSelected = event.id === activeEventId;
-              const isPassed = activeEventId !== null && event.id < activeEventId;
+              const isPassed = activeEventIndex !== -1 && index < activeEventIndex;
               
               let bubbleBg = 'bg-white border-[#dcdcd0] text-[#8a8a70]';
               if (isSelected) {

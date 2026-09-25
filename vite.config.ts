@@ -7,6 +7,16 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig(() => {
   return {
     plugins: [
+      {
+        name: 'patch-leaflet-pos',
+        transform(code: string, id: string) {
+          if (id.includes('leaflet')) {
+            return code
+              .replace(/return el\._leaflet_pos \|\| new Point\(0, 0\);/g, 'return (el && el._leaflet_pos) || new Point(0, 0);')
+              .replace(/return ([a-zA-Z0-9_]+)\._leaflet_pos\|\|new ([a-zA-Z0-9_]+)\(0,0\)/g, 'return ($1&&$1._leaflet_pos)||new $2(0,0)');
+          }
+        }
+      },
       react(), 
       tailwindcss(),
       VitePWA({

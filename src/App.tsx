@@ -1,14 +1,15 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { JOURNEYS } from './data/journeysData';
+import { Journey, introJourney, loadJourney } from './data/journeysData';
 import MapContainer from './components/MapContainer';
 import Sidebar from './components/Sidebar';
 import TimelineControl from './components/TimelineControl';
 import AboutDialog from './components/AboutDialog';
 import TutorialDialog from './components/TutorialDialog';
-import { BookOpen, Info, Compass, HelpCircle, Map, CloudOff, Award, MapPin, Play, Pause } from 'lucide-react';
+import { BookOpen, HelpCircle, Map, CloudOff, Award, MapPin, Play, Pause } from 'lucide-react';
 
 export default function App() {
   const [activeJourneyId, setActiveJourneyId] = useState<string>('intro');
+  const [activeJourney, setActiveJourney] = useState<Journey>(introJourney);
   const [activeEventId, setActiveEventId] = useState<number | null>(1); // default to step 1
   const [filterPeriod, setFilterPeriod] = useState<string>('all');
   const [mapTheme, setMapTheme] = useState<'standard' | 'satellite'>('standard');
@@ -46,9 +47,17 @@ export default function App() {
     };
   }, []);
 
-  // Derive the active journey and its events
-  const activeJourney = useMemo(() => {
-    return JOURNEYS.find(j => j.id === activeJourneyId) || JOURNEYS[0];
+  // Load active journey dynamically
+  useEffect(() => {
+    let isCancelled = false;
+    loadJourney(activeJourneyId).then(journey => {
+      if (!isCancelled) {
+        setActiveJourney(journey);
+      }
+    });
+    return () => {
+      isCancelled = true;
+    };
   }, [activeJourneyId]);
 
   const events = activeJourney.events;
