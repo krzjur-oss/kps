@@ -1,31 +1,32 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import Markdown from 'react-markdown';
 import { JourneyEvent, Journey } from '../data/journeysData';
 import { quizQuestions } from '../data/quizData';
-import * as Icons from 'lucide-react';
+import { INTRO_JOURNEY_OPTION, JOURNEY_OPTION_GROUPS } from '../data/journeyOptions';
+import { getJourneyIcon } from '../lib/iconMap';
 import { 
   Search, 
   BookOpen, 
   ChevronLeft, 
   ChevronRight, 
   Sparkles, 
-  MapPin, 
   BookOpenCheck,
   Feather,
   ChevronDown,
   Compass,
-  Volume2,
-  VolumeX,
+  Play,
+  Square,
   Award,
   HelpCircle,
   Globe,
-  RefreshCw
+  RefreshCw,
+  MapPin
 } from 'lucide-react';
 
 interface SidebarProps {
   events: JourneyEvent[];
   activeEventId: number | null;
-  onSelectEvent: (id: number) => void;
+  onSelectEvent: (id: number | null) => void;
   filterPeriod: string;
   setFilterPeriod: (period: string) => void;
   showFullRoute: boolean;
@@ -33,18 +34,20 @@ interface SidebarProps {
   activeJourney: Journey;
   onChangeJourney: (journeyId: string) => void;
   isPlayingSpeech: boolean;
+  ttsAvailable: boolean;
   handleToggleSpeech: (text: string) => void;
+  onOpenTutorial: () => void;
 }
 
 // Maps saved icon names from DB/Dataset to styled Lucide Components
-function StoryIcon({ iconName, className }: { iconName: string, className?: string }) {
-  const IconComponent = (Icons as any)[iconName] || Icons.MapPin;
+function StoryIcon({ iconName, className }: { iconName: string; className?: string }) {
+  const IconComponent = getJourneyIcon(iconName);
   return <IconComponent className={className} />;
 }
 
 // Custom story illustrations using SVG gradients and Lucide icons
 function StoryIllustration({ event, activeJourney }: { event: JourneyEvent; activeJourney: Journey }) {
-  let accentColor = 'text-[#8a8a70] bg-[#fcfbf7]';
+  let accentColor = 'text-[#6b6b52] bg-[#fcfbf7]';
   let innerIcon = 'Sparkles';
 
   if (event.period === 'galilea' || event.period === 'cypr' || event.period === 'efez' || event.period === 'egipt' || event.period === 'exodus1') {
@@ -55,24 +58,23 @@ function StoryIllustration({ event, activeJourney }: { event: JourneyEvent; acti
     innerIcon = 'Crown';
   }
 
-  // Pick specific icons to match the story theme
   if (event.iconName) {
     innerIcon = event.iconName;
   }
 
   return (
-    <div className="relative h-28 w-full rounded-lg border bg-gradient-to-br from-parchment-200 to-parchment-100 flex items-center justify-center overflow-hidden shadow-xs border-[#e5e5d1]">
+    <div className="relative h-20 w-full rounded-lg border bg-gradient-to-br from-parchment-200 to-parchment-100 flex items-center justify-center overflow-hidden shadow-xs border-[#e5e5d1]">
       {/* Dynamic background accents */}
       <div className="absolute inset-0 opacity-10 flex items-center justify-center">
-        <Feather className="w-48 h-48 rotate-45 transform text-current" />
+        <Feather className="w-36 h-36 rotate-45 transform text-current" />
       </div>
       
       {/* Circular core emblem */}
-      <div className={`relative z-10 p-4 rounded-full ${accentColor} border-2 border-white/60 shadow-md transform hover:scale-110 transition-transform duration-300`}>
-        <StoryIcon iconName={innerIcon} className="w-7 h-7" />
+      <div className={`relative z-10 p-3 rounded-full ${accentColor} border-2 border-white/60 shadow-md transform hover:scale-110 transition-transform duration-300`}>
+        <StoryIcon iconName={innerIcon} className="w-6 h-6" />
       </div>
 
-      <div className="absolute bottom-2 right-2 text-[10px] font-serif font-semibold text-[#8a8a70] bg-white/70 backdrop-blur-xs px-2 py-0.5 rounded border border-[#e5e5d1]">
+      <div className="absolute bottom-1.5 right-2 text-xs font-serif font-semibold text-[#6b6b52] bg-white/85 backdrop-blur-xs px-2 py-0.5 rounded border border-[#e5e5d1]">
         Stopień {event.id} z {activeJourney.events.length}
       </div>
     </div>
@@ -90,11 +92,13 @@ export default function Sidebar({
   activeJourney,
   onChangeJourney,
   isPlayingSpeech,
-  handleToggleSpeech
+  ttsAvailable,
+  handleToggleSpeech,
+  onOpenTutorial
 }: SidebarProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const quizSectionRef = useRef<HTMLDivElement>(null);
 
-  // Geograficzne odległości i kraje współczesne
   const journeyCountries: Record<string, string[]> = {
     intro: ["Izrael", "Egipt", "Irak", "Grecja"],
     noah_journey: ["Turcja", "Irak", "Syria"],
@@ -122,7 +126,7 @@ export default function Sidebar({
   };
 
   const getDistanceKm = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
-    const R = 6371; // Earth's radius in km
+    const R = 6371;
     const dLat = (lat2 - lat1) * Math.PI / 180;
     const dLon = (lon2 - lon1) * Math.PI / 180;
     const a = 
@@ -142,7 +146,6 @@ export default function Sidebar({
     return Math.round(total);
   };
 
-  // Miniquiz biblijny
   const [isQuizActive, setIsQuizActive] = useState(false);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswerIndex, setSelectedAnswerIndex] = useState<number | null>(null);
@@ -150,14 +153,12 @@ export default function Sidebar({
   const [quizScore, setQuizScore] = useState(0);
   const [shuffleSeed, setShuffleSeed] = useState(0);
 
-  // Pobierz pytania do danej drogi (losowo tasuje opcje, aby prawidłowa odpowiedź nie była zawsze w tym samym miejscu)
   const currentQuizQuestions = useMemo(() => {
     const originalQuestions = quizQuestions[activeJourney.id] || [];
     return originalQuestions.map(q => {
       const originalOptions = q.options;
       const correctOptionText = originalOptions[q.correctAnswerIndex];
       
-      // Kopiujemy i tasujemy algorytmem Fishera-Yatesa
       const shuffledOptions = [...originalOptions];
       for (let i = shuffledOptions.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -175,7 +176,6 @@ export default function Sidebar({
     });
   }, [activeJourney.id, shuffleSeed]);
 
-  // Reset quiz przy zmianie drogi
   useEffect(() => {
     setIsQuizActive(false);
     setCurrentQuestionIndex(0);
@@ -184,7 +184,6 @@ export default function Sidebar({
     setQuizScore(0);
   }, [activeJourney.id]);
 
-  // Oblicz dystans i kraje
   const totalDistance = useMemo(() => {
     return calculateTotalDistance(events);
   }, [events]);
@@ -193,12 +192,10 @@ export default function Sidebar({
     return journeyCountries[activeJourney.id] || [];
   }, [activeJourney.id]);
 
-  // Find current active event details
   const activeEvent = useMemo(() => {
     return events.find(e => e.id === activeEventId) || null;
   }, [events, activeEventId]);
 
-  // Handle step-by-step navigation from within details card
   const handlePrevEvent = () => {
     if (activeEventId === null) return;
     const currentIndex = events.findIndex(e => e.id === activeEventId);
@@ -215,7 +212,6 @@ export default function Sidebar({
     }
   };
 
-  // Filtered lists shown in the sidebar
   const filteredEventsForList = useMemo(() => {
     return events.filter(event => {
       const matchesSearch = 
@@ -230,7 +226,6 @@ export default function Sidebar({
     });
   }, [events, searchQuery, filterPeriod]);
 
-  // Group events for active periods of this journey
   const periodCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     events.forEach(e => {
@@ -243,72 +238,59 @@ export default function Sidebar({
     <div className="w-full lg:w-[420px] h-full flex flex-col bg-[#f9f7f2] border-r border-[#e5e5d1] text-[#3c3c3c] shadow-xl overflow-hidden">
       
       {/* Sidebar Header Section */}
-      <div className="p-5 border-b border-[#e5e5d1] bg-[#f9f7f2] flex-none relative">
-        <div className="absolute top-4 right-4 text-[#8a8a70]/45">
-          <BookOpenCheck className="w-8 h-8" />
+      <div className="p-3 border-b border-[#e5e5d1] bg-[#f9f7f2] flex-none">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <span className="text-xs font-bold tracking-wide text-[#a64d32] block mb-0.5 font-mono break-words leading-snug">
+              {activeJourney.era}
+            </span>
+            <h2 className="font-serif text-lg font-bold tracking-tight leading-snug text-[#2a2a1e]">
+              {activeJourney.title}
+            </h2>
+          </div>
+          <BookOpenCheck className="w-6 h-6 text-[#6b6b52] shrink-0 mt-0.5" aria-hidden="true" />
         </div>
-        
-        <span className="text-[10px] font-bold tracking-widest text-[#a64d32] uppercase block mb-1 font-mono">
-          {activeJourney.era}
-        </span>
-        <h1 className="font-serif text-2xl font-extrabold tracking-tight uppercase leading-tight text-[#2a2a1e]">
-          {activeJourney.title}
-        </h1>
-        <p className="text-xs text-[#8a8a70] mt-1 font-sans">
+        <p className="text-xs text-[#6b6b52] mt-1 font-sans leading-snug">
           {activeJourney.description}
         </p>
 
         {/* Journey Selector Dropdown */}
-        <div className="mt-4 space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-[#8a8a70] font-mono flex items-center gap-1">
-            <Compass className="w-3.5 h-3.5 text-[#a64d32]" />
+        <div className="mt-2.5 space-y-1">
+          <label
+            htmlFor="journey-selector"
+            className="text-xs font-bold tracking-wide text-[#6b6b52] font-mono flex items-center gap-1"
+          >
+            <Compass className="w-3.5 h-3.5 text-[#a64d32]" aria-hidden="true" />
             Wybierz interaktywną podróż:
           </label>
           <div className="relative">
             <select
               value={activeJourney.id}
               onChange={(e) => onChangeJourney(e.target.value)}
-              className="w-full bg-white border border-[#e5e5d1] rounded-lg px-3 py-2 text-sm font-semibold text-[#2a2a1e] focus:outline-none focus:ring-1 focus:ring-[#5a5a40] focus:border-[#5a5a40] shadow-sm cursor-pointer appearance-none pr-8 font-serif"
+              className="w-full bg-white border border-[#e5e5d1] rounded-lg px-3 py-1.5 text-sm font-semibold text-[#2a2a1e] focus:outline-none focus:ring-1 focus:ring-[#5a5a40] focus:border-[#5a5a40] shadow-sm cursor-pointer appearance-none pr-8 font-serif"
               id="journey-selector"
             >
-              <option value="intro" className="font-sans font-bold text-[#a64d32] bg-[#fcfbf7]">🗺️ WPROWADZENIE DO ATLASU</option>
-              
-              <optgroup label="📖 STARY TESTAMENT" className="font-serif font-bold text-[#8a8a70] bg-white">
-                <option value="noah_journey" className="font-sans font-medium text-[#2a2a1e]">🚢 Księga Rodzaju: Historia Noego (Arka i Przymierze)</option>
-                <option value="nations" className="font-sans font-medium text-[#2a2a1e]">🌍 Tablica Narodów (Księga Rodzaju 10)</option>
-                <option value="abraham" className="font-sans font-medium text-[#2a2a1e]">🐫 Droga Patriarchów: Abraham, Izaak, Jakub</option>
-                <option value="joseph" className="font-sans font-medium text-[#2a2a1e]">🌾 Historia Józefa Egipskiego: Opatrzność i Wywyższenie</option>
-                <option value="exodus" className="font-sans font-medium text-[#2a2a1e]">⛰ Wyjście z Egiptu i Synaj (Pustynia)</option>
-                <option value="joshua" className="font-sans font-medium text-[#2a2a1e]">🗺 Podział Ziemi Obiecanej (Księga Jozuego)</option>
-                <option value="israel_conquests" className="font-sans font-medium text-[#2a2a1e]">⚔ Wojny i Podboje Izraela (XIII–I w. p.n.e.)</option>
-                <option value="ruth_journey" className="font-sans font-medium text-[#2a2a1e]">🌾 Księga Rut: Droga do Odkupienia (Rut i Booz)</option>
-                <option value="samuel_journey" className="font-sans font-medium text-[#2a2a1e]">👑 Księga Samuela: Prorok i Sędzia (Od Szilo do Królestwa)</option>
-                <option value="elijah_journey" className="font-sans font-medium text-[#2a2a1e]">🔥 Księga Królewska: Prorok Eliasz (Od Potoku Kerit po Wóz Ognisty)</option>
-                <option value="kings" className="font-sans font-medium text-[#2a2a1e]">👑 Historia Królów: Izrael i Juda (Schizma, Upadek i Prorocy)</option>
-                <option value="isaiah_journey" className="font-sans font-medium text-[#2a2a1e]">📜 Księga Izajasza: Proroctwo i Wygnanie (Trzy Warstwy Dziejów)</option>
-                <option value="daniel" className="font-sans font-medium text-[#2a2a1e]">🦁 Księga Daniela: Wierność i Wizje Apokaliptyczne</option>
-              </optgroup>
-              
-              <optgroup label="✝ NOWY TESTAMENT" className="font-serif font-bold text-[#a64d32] bg-white mt-2">
-                <option value="holy_family" className="font-sans font-medium text-[#2a2a1e]">🏠 Droga Świętej Rodziny (Droga Posłuszeństwa)</option>
-                <option value="gospel" className="font-sans font-medium text-[#2a2a1e]">✝ Śladami Ewangelii (Jezus Chrystus)</option>
-                <option value="nt_miracles" className="font-sans font-medium text-[#2a2a1e]">✨ Cuda Nowego Testamentu (Znaki i Nadzieja)</option>
-                <option value="nt_events" className="font-sans font-medium text-[#2a2a1e]">📖 Nowy Testament: Ucieleśnienie Wiary</option>
-                <option value="apostles_journeys" className="font-sans font-medium text-[#2a2a1e]">👣 Śladami Apostołów (Misje i Tradycja)</option>
-                <option value="peter_journey" className="font-sans font-medium text-[#2a2a1e]">🔑 Śladami św. Piotra (Od Galilei do Rzymu)</option>
-                <option value="paul1" className="font-sans font-medium text-[#2a2a1e]">⛵ I Podróż Misyjna św. Pawła (45–49 r.)</option>
-                <option value="paul2" className="font-sans font-medium text-[#2a2a1e]">🏛 II Podróż Misyjna św. Pawła (50–52 r.)</option>
-                <option value="paul3" className="font-sans font-medium text-[#2a2a1e]">📜 III Podróż Misyjna św. Pawła (53–58 r.)</option>
-              </optgroup>
+              <option value={INTRO_JOURNEY_OPTION.id} className="font-sans font-bold text-[#a64d32] bg-[#fcfbf7]">
+                {INTRO_JOURNEY_OPTION.label}
+              </option>
+              {JOURNEY_OPTION_GROUPS.map((group) => (
+                <optgroup key={group.label} label={group.label} className={group.className}>
+                  {group.options.map((opt) => (
+                    <option key={opt.id} value={opt.id} className="font-sans font-medium text-[#2a2a1e]">
+                      {opt.label}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
             </select>
-            <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[#8a8a70]">
-              <ChevronDown className="w-4 h-4" />
+            <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[#6b6b52]">
+              <ChevronDown className="w-4 h-4" aria-hidden="true" />
             </div>
           </div>
         </div>
 
         {/* Global toggles - e.g. Show full connecting route */}
-        <div className="mt-4 flex items-center justify-between bg-[#f2f0e9]/85 p-2 rounded-lg border border-[#e5e5d1] text-xs">
+        <div className="mt-2.5 flex items-center justify-between bg-[#f2f0e9]/85 px-2.5 py-1.5 rounded-lg border border-[#e5e5d1] text-xs">
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <input 
               type="checkbox"
@@ -318,35 +300,46 @@ export default function Sidebar({
             />
             <span className="font-medium text-[#2a2a1e] font-sans">Pokazuj całą linię trasy</span>
           </label>
-          <div className="text-[10px] font-semibold font-mono text-[#8a8a70]">
+          <div className="text-xs font-semibold font-mono text-[#6b6b52]">
             {events.length} Stacji
           </div>
         </div>
       </div>
 
       {/* Main Panel Content Area (Scrollable body) */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-3 space-y-3">
+
+        {activeJourney.id === 'intro' && (
+          <button
+            onClick={onOpenTutorial}
+            className="w-full flex items-center justify-center gap-2 py-2 px-4 bg-[#a64d32] hover:bg-[#8f3e27] text-white rounded-lg text-xs font-bold uppercase tracking-wider shadow-sm transition-colors cursor-pointer"
+            id="sidebar-open-tutorial-btn"
+          >
+            <HelpCircle className="w-4 h-4" aria-hidden="true" />
+            <span>Otwórz Samouczek</span>
+          </button>
+        )}
 
         {/* 0. Przegląd Statystyczno-Geograficzny Drogi */}
         {!activeEventId && (
-          <div className="bg-[#fcfbf9] rounded-xl border border-[#dcdcc5] border-l-4 border-l-[#a64d32] p-4 space-y-3.5 shadow-sm transition-all">
+          <div className="bg-[#fcfbf9] rounded-xl border border-[#dcdcc5] border-l-4 border-l-[#a64d32] p-3.5 space-y-3 shadow-sm transition-all">
             <div className="flex items-center gap-2 pb-2 border-b border-[#e5e5d1]/80">
               <div className="p-1.5 rounded-md bg-[#a64d32]/10 text-[#a64d32]">
-                <Compass className="w-4 h-4 motion-safe:animate-[spin_20s_linear_infinite]" />
+                <Compass className="w-4 h-4 motion-safe:animate-[spin_20s_linear_infinite]" aria-hidden="true" />
               </div>
-              <span className="text-[11px] font-extrabold text-[#2a2a1e] uppercase tracking-wider font-mono">
+              <span className="text-xs font-extrabold text-[#2a2a1e] uppercase tracking-wider font-mono">
                 Analiza Geograficzna Trasy
               </span>
             </div>
             <div className="grid grid-cols-2 gap-2.5 text-center">
               <div className="bg-white p-2.5 rounded-lg border border-[#dcdcc5] shadow-2xs hover:border-[#a64d32]/40 transition-colors">
-                <div className="text-[10px] font-bold font-mono tracking-wider text-[#8a8a70] uppercase">Szacowany Dystans</div>
+                <div className="text-xs font-bold font-mono text-[#6b6b52] uppercase">Szacowany Dystans</div>
                 <div className="text-base font-black text-[#a64d32] font-serif mt-1">
                   ~{totalDistance.toLocaleString('pl-PL')} km
                 </div>
               </div>
               <div className="bg-white p-2.5 rounded-lg border border-[#dcdcc5] shadow-2xs hover:border-[#5a5a40]/40 transition-colors">
-                <div className="text-[10px] font-bold font-mono tracking-wider text-[#8a8a70] uppercase">Stacje / Punkty</div>
+                <div className="text-xs font-bold font-mono text-[#6b6b52] uppercase">Stacje / Punkty</div>
                 <div className="text-base font-black text-[#5a5a40] font-serif mt-1">
                   {events.length} stacji
                 </div>
@@ -355,15 +348,15 @@ export default function Sidebar({
             
             {/* Modern countries label and badges */}
             <div className="bg-[#f5f2e9] p-3 rounded-lg border border-[#dcdcc5] text-xs text-[#2a2a1e] flex flex-col gap-2 shadow-3xs">
-              <div className="flex items-center gap-1.5 text-[10px] uppercase font-bold tracking-wider text-[#5a5a40] font-mono">
-                <Globe className="w-3.5 h-3.5 text-[#a64d32]" />
+              <div className="flex items-center gap-1.5 text-xs uppercase font-bold tracking-wider text-[#5a5a40] font-mono">
+                <Globe className="w-3.5 h-3.5 text-[#a64d32]" aria-hidden="true" />
                 <span>Współczesne państwa terytorium:</span>
               </div>
               <div className="flex flex-wrap gap-1.5 mt-0.5">
                 {modernCountries.map((country, idx) => (
                   <span 
                     key={idx} 
-                    className="bg-white text-[#2a2a1e] px-2.5 py-1 rounded-md text-[10px] font-sans font-bold border border-[#dcdcc5] shadow-3xs transition-colors hover:bg-[#a64d32]/5"
+                    className="bg-white text-[#2a2a1e] px-2.5 py-1 rounded-md text-xs font-sans font-bold border border-[#dcdcc5] shadow-3xs transition-colors hover:bg-[#a64d32]/5"
                   >
                     {country}
                   </span>
@@ -375,22 +368,22 @@ export default function Sidebar({
 
         {/* 1. Detail Panel (Show when an event is selected) */}
         {activeEvent ? (
-          <div className="bg-white rounded-xl border border-[#e5e5d1] shadow-sm overflow-hidden p-4 space-y-3.5 transition-all animate-fade-in relative">
+          <div className="bg-white rounded-xl border border-[#e5e5d1] shadow-sm overflow-hidden p-3 space-y-2.5 transition-all animate-fade-in relative">
               
               {/* Context tag */}
               <div className="flex items-start justify-between gap-2 border-b border-[#e5e5d1] pb-2">
-                <span className={`px-2 py-0.5 text-[10px] uppercase tracking-wider font-bold rounded border ${
+                <span className={`px-2 py-0.5 text-xs uppercase tracking-wider font-bold rounded border ${
                   activeEvent.period === 'galilea' || activeEvent.period === 'cypr' || activeEvent.period === 'efez'
                     ? 'bg-[#fdfbf7] text-[#a64d32] border-[#e5e5d1]'
                     : activeEvent.period === 'podroz' || activeEvent.period === 'grecja' || activeEvent.period === 'powrot' || activeEvent.period === 'pizydia'
                     ? 'bg-[#f9f7f2] text-[#5a5a40] border-[#e5e5d1]'
-                    : 'bg-[#fcfbf7] text-[#8a8a70] border-[#e5e5d1]'
+                    : 'bg-[#fcfbf7] text-[#6b6b52] border-[#e5e5d1]'
                 }`}>
                   {activeEvent.periodLabel}
                 </span>
                 <button
-                  onClick={() => onSelectEvent(null as any)} // De-select
-                  className="text-xs font-semibold text-[#8a8a70] hover:text-[#5a5a40] border border-[#e5e5d1] px-2 py-0.5 rounded hover:bg-[#f2f0e9]/50 transition-colors"
+                  onClick={() => onSelectEvent(null)}
+                  className="text-xs font-semibold text-[#6b6b52] hover:text-[#2a2a1e] border border-[#e5e5d1] px-2 py-0.5 rounded hover:bg-[#f2f0e9]/50 transition-colors cursor-pointer"
                   id="sidebar-clear-select"
                 >
                   Zamknij panel
@@ -402,63 +395,94 @@ export default function Sidebar({
 
               {/* Title & Location details */}
               <div>
-                <h2 className="font-serif text-xl font-bold tracking-tight text-[#2a2a1e]">
+                <h3 className="font-serif text-lg font-bold tracking-tight text-[#2a2a1e] leading-snug">
                   {activeEvent.name}
-                </h2>
-                <div className="flex items-center gap-1 text-[#8a8a70] mt-1">
-                  <MapPin className="w-3.5 h-3.5 text-[#8a8a70]/70" />
+                </h3>
+                {activeJourney.id === 'intro' && activeEvent.id === 1 && (
+                  <p className="text-xs italic font-serif text-[#6b6b52] mt-1">
+                    „Kto ma uszy do słuchania, niechaj słucha!” (Mk 4, 9)
+                  </p>
+                )}
+                <div className="flex items-center gap-1 text-[#6b6b52] mt-1">
+                  <MapPin className="w-3.5 h-3.5 text-[#6b6b52] shrink-0" aria-hidden="true" />
                   <span className="text-xs font-semibold">{activeEvent.locationName}</span>
-                  <span className="text-xs font-mono text-[#8a8a70]/60 ml-auto">Klucz {activeEvent.id}</span>
+                  <span className="text-xs font-mono text-[#6b6b52] ml-auto">Klucz {activeEvent.id}</span>
                 </div>
               </div>
 
-              {/* Holy Scripture Reading Panel */}
-              <div className="p-3 bg-[#fcfbf7] border-l-4 border-[#5a5a40] rounded-r-lg space-y-1 relative group">
-                <div className="flex items-center justify-between">
+              {/* Summary & Biblical Reference Panel */}
+              <div className="p-2.5 bg-[#fcfbf7] border-l-4 border-[#5a5a40] rounded-r-lg space-y-1.5 relative group">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#5a5a40] uppercase tracking-wider font-mono">
-                    <BookOpen className="w-3.5 h-3.5" />
-                    <span>Pismo Święte ({activeEvent.bibleRef})</span>
+                    <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Streszczenie</span>
                   </div>
                   <button
-                    onClick={() => handleToggleSpeech(`${activeEvent.name}. Słowa Pisma Świętego. ${activeEvent.desc}. Kontekst: ${activeEvent.fullDesc}`)}
-                    className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold font-mono border transition-all cursor-pointer ${
-                      isPlayingSpeech 
-                        ? 'bg-[#a64d32] text-white border-transparent hover:bg-[#8e381f]' 
-                        : 'bg-white text-[#5a5a40] border-[#e5e5d1] hover:bg-[#f2f0e9]/50'
+                    onClick={() => handleToggleSpeech(`${activeEvent.name}. ${activeEvent.desc}. Kontekst: ${activeEvent.fullDesc}`)}
+                    disabled={!ttsAvailable}
+                    className={`flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold font-mono border transition-all ${
+                      !ttsAvailable
+                        ? 'bg-[#f2f0e9] text-[#6b6b52] border-[#e5e5d1] opacity-75 cursor-not-allowed'
+                        : isPlayingSpeech 
+                        ? 'bg-[#a64d32] text-white border-transparent hover:bg-[#8e381f] cursor-pointer' 
+                        : 'bg-white text-[#5a5a40] border-[#e5e5d1] hover:bg-[#f2f0e9]/50 cursor-pointer'
                     }`}
-                    title={isPlayingSpeech ? "Wstrzymaj odtwarzanie" : "Słuchaj lektora"}
+                    title={
+                      !ttsAvailable
+                        ? "Brak polskiego głosu na tym urządzeniu"
+                        : isPlayingSpeech
+                        ? "Zatrzymaj lektora"
+                        : "Odtwórz lektora"
+                    }
+                    aria-label={
+                      !ttsAvailable
+                        ? "Brak polskiego głosu na tym urządzeniu"
+                        : isPlayingSpeech
+                        ? "Zatrzymaj lektora"
+                        : "Odtwórz lektora"
+                    }
                   >
                     {isPlayingSpeech ? (
                       <>
-                        <VolumeX className="w-3 h-3 animate-pulse" />
+                        <Square className="w-3 h-3 fill-current" aria-hidden="true" />
                         <span>Zatrzymaj</span>
                       </>
                     ) : (
                       <>
-                        <Volume2 className="w-3 h-3" />
-                        <span>Słuchaj</span>
+                        <Play className="w-3 h-3 fill-current" aria-hidden="true" />
+                        <span>Odtwórz</span>
                       </>
                     )}
                   </button>
                 </div>
-                <p className="text-xs italic text-[#2a2a1e] font-serif leading-relaxed pr-2 pt-1">
-                  „{activeEvent.desc}”
+                {!ttsAvailable && (
+                  <p className="text-xs text-[#6b6b52] font-sans">
+                    Brak polskiego głosu na tym urządzeniu
+                  </p>
+                )}
+                <div className="text-xs font-mono text-[#5a5a40]">
+                  Odniesienie biblijne: <span className="font-semibold">{activeEvent.bibleRef}</span>
+                </div>
+                <p className="text-xs italic text-[#2a2a1e] font-serif leading-relaxed pr-1 pt-0.5">
+                  {activeEvent.desc}
                 </p>
               </div>
 
               {/* Historical Theological analysis */}
               <div className="space-y-1">
-                <h4 className="text-[11px] font-bold text-[#8a8a70] uppercase tracking-widest mb-1">
+                <h4 className="text-xs font-bold text-[#6b6b52] uppercase tracking-wider mb-1">
                   Kontekst biblijno-historyczny
                 </h4>
-                <div className="markdown-body text-xs text-[#2a2a1e]/90 leading-relaxed font-sans text-justify space-y-2">
+                <div className="markdown-body text-xs text-[#2a2a1e] leading-relaxed font-sans text-justify space-y-2">
                   <Markdown
+                    skipHtml
+                    disallowedElements={['img', 'iframe', 'script', 'a']}
                     components={{
                       strong: ({ node, ...props }) => <strong className="font-semibold text-[#a64d32]" {...props} />,
                       p: ({ node, ...props }) => <p className="mb-2 last:mb-0 text-justify" {...props} />,
                       ul: ({ node, ...props }) => <ul className="list-disc pl-4 space-y-1 my-1.5 text-left" {...props} />,
                       ol: ({ node, ...props }) => <ol className="list-decimal pl-4 space-y-1 my-1.5 text-left" {...props} />,
-                      li: ({ node, ...props }) => <li className="text-[#2a2a1e]/90 list-item" {...props} />,
+                      li: ({ node, ...props }) => <li className="text-[#2a2a1e] list-item" {...props} />,
                     }}
                   >
                     {activeEvent.fullDesc}
@@ -466,42 +490,64 @@ export default function Sidebar({
                 </div>
               </div>
 
+              {/* Quick link to journey miniquiz if available */}
+              {currentQuizQuestions.length > 0 && (
+                <button
+                  onClick={() => {
+                    setIsQuizActive(true);
+                    setCurrentQuestionIndex(0);
+                    setSelectedAnswerIndex(null);
+                    setHasSubmittedAnswer(false);
+                    setQuizScore(0);
+                    setShuffleSeed(prev => prev + 1);
+                    setTimeout(() => {
+                      quizSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 50);
+                  }}
+                  className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-[#a64d32]/10 hover:bg-[#a64d32]/20 text-[#a64d32] border border-[#a64d32]/30 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                  id="sidebar-goto-quiz-btn"
+                >
+                  <HelpCircle className="w-4 h-4" aria-hidden="true" />
+                  <span>Miniquiz tej trasy ({currentQuizQuestions.length})</span>
+                </button>
+              )}
+
               {/* Detail Navigation footer */}
-              <div className="flex items-center justify-between border-t border-[#e5e5d1] pt-3">
+              <div className="flex items-center justify-between border-t border-[#e5e5d1] pt-2.5">
                 <button
                   onClick={handlePrevEvent}
-                  disabled={activeEvent.id === 1}
-                  className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#5a5a40] hover:text-white hover:bg-[#5a5a40] disabled:hover:text-[#8a8a70] disabled:hover:bg-white disabled:opacity-40 border border-[#e5e5d1] bg-white rounded-lg transition-all cursor-pointer disabled:cursor-not-allowed"
+                  disabled={activeEvent.id === events[0]?.id}
+                  className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#5a5a40] hover:text-white hover:bg-[#5a5a40] disabled:hover:text-[#6b6b52] disabled:hover:bg-white disabled:opacity-45 border border-[#e5e5d1] bg-white rounded-lg transition-all cursor-pointer disabled:cursor-not-allowed"
                   id="sidebar-prev-btn"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                   Wstecz
                 </button>
                 
-                <div className="text-xs font-mono text-[#8a8a70]">
+                <div className="text-xs font-mono text-[#6b6b52]">
                   Stacja {activeEvent.id} / {activeJourney.events.length}
                 </div>
 
                 <button
                   onClick={handleNextEvent}
-                  disabled={activeEvent.id === activeJourney.events.length}
-                  className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#5a5a40] hover:text-white hover:bg-[#5a5a40] disabled:hover:text-[#8a8a70] disabled:hover:bg-white disabled:opacity-40 border border-[#e5e5d1] bg-white rounded-lg transition-all cursor-pointer disabled:cursor-not-allowed"
+                  disabled={activeEvent.id === events[events.length - 1]?.id}
+                  className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#5a5a40] hover:text-white hover:bg-[#5a5a40] disabled:hover:text-[#6b6b52] disabled:hover:bg-white disabled:opacity-45 border border-[#e5e5d1] bg-white rounded-lg transition-all cursor-pointer disabled:cursor-not-allowed"
                   id="sidebar-next-btn"
                 >
                   Dalej
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
 
             </div>
           ) : (
           /* Notice when nothing is active */
-          <div className="bg-[#f2f0e9]/55 rounded-xl border border-dashed border-[#e5e5d1] p-6 text-center space-y-2">
-            <Sparkles className="w-6 h-6 text-[#a64d32] mx-auto opacity-70" />
+          <div className="bg-[#f2f0e9]/55 rounded-xl border border-dashed border-[#e5e5d1] p-5 text-center space-y-2">
+            <Sparkles className="w-6 h-6 text-[#a64d32] mx-auto" aria-hidden="true" />
             <h3 className="font-serif text-sm font-bold text-[#2a2a1e]">
               Uruchom Podróż Historyczną
             </h3>
-            <p className="text-xs text-[#8a8a70] leading-relaxed max-w-xs mx-auto font-sans">
+            <p className="text-xs text-[#6b6b52] leading-relaxed max-w-xs mx-auto font-sans">
               Wybierz dowolną stację z poniższej listy, kliknij pin bezpośrednio na mapie lub użyj dolnego suwaka czasu, aby rozpocząć!
             </p>
           </div>
@@ -517,7 +563,7 @@ export default function Sidebar({
               className={`flex-1 py-1 px-2.5 text-xs font-semibold rounded-md transition-all cursor-pointer text-center ${
                 filterPeriod === 'all' 
                   ? 'bg-[#5a5a40] text-white shadow-xs' 
-                  : 'text-[#8a8a70] hover:text-[#5a5a40] hover:bg-[#f2f0e9]/50'
+                  : 'text-[#6b6b52] hover:text-[#2a2a1e] hover:bg-[#f2f0e9]'
               }`}
             >
               Wszystkie ({events.length})
@@ -530,13 +576,13 @@ export default function Sidebar({
                 ? 'bg-[#a64d32] text-white shadow-xs'
                 : p.id === 'podroz' || p.id === 'grecja' || p.id === 'powrot' || p.id === 'pizydia'
                 ? 'bg-[#5a5a40] text-white shadow-xs'
-                : 'bg-[#8a8a70] text-white shadow-xs';
+                : 'bg-[#6b6b52] text-white shadow-xs';
                 
               const inactiveClass = p.id === 'galilea' || p.id === 'cypr' || p.id === 'efez'
                 ? 'text-[#a64d32] bg-[#a64d32]/5 hover:bg-[#a64d32]/10'
                 : p.id === 'podroz' || p.id === 'grecja' || p.id === 'powrot' || p.id === 'pizydia'
                 ? 'text-[#5a5a40] bg-[#5a5a40]/5 hover:bg-[#5a5a40]/10'
-                : 'text-[#8a8a70] bg-[#8a8a70]/5 hover:bg-[#8a8a70]/10';
+                : 'text-[#6b6b52] bg-[#6b6b52]/10 hover:bg-[#6b6b52]/20';
 
               return (
                 <button
@@ -555,20 +601,24 @@ export default function Sidebar({
 
           {/* Search bar */}
           <div className="relative">
-            <Search className="absolute left-3 top-2.5 w-4 h-4 text-[#8a8a70]/70" />
+            <label htmlFor="sidebar-search-input" className="sr-only">
+              Szukaj wydarzenia, cudu lub lokalizacji
+            </label>
+            <Search className="absolute left-3 top-2.5 w-4 h-4 text-[#6b6b52]" aria-hidden="true" />
             <input
               type="text"
               placeholder="Szukaj wydarzenia, cudu lub lokalizacji..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 text-xs bg-white border border-[#e5e5d1] rounded-lg text-[#2a2a1e] placeholder-[#8a8a70]/60 focus:outline-none focus:ring-1 focus:ring-[#5a5a40] focus:border-[#5a5a40]"
+              className="w-full pl-9 pr-8 py-2 text-xs bg-white border border-[#e5e5d1] rounded-lg text-[#2a2a1e] placeholder-[#6b6b52] focus:outline-none focus:ring-1 focus:ring-[#5a5a40] focus:border-[#5a5a40]"
               id="sidebar-search-input"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-2.5 text-xs text-[#8a8a70] hover:text-[#5a5a40] font-semibold"
+                className="absolute right-3 top-2 text-xs text-[#6b6b52] hover:text-[#2a2a1e] font-semibold cursor-pointer p-0.5"
                 id="sidebar-clear-search"
+                aria-label="Wyczyść wyszukiwanie"
               >
                 ✕
               </button>
@@ -576,16 +626,16 @@ export default function Sidebar({
           </div>
         </div>
 
-        {/* 3. Chronicle Event List of Interactive Quiz */}
-        <div className="space-y-3">
+        {/* 3. Chronicle Event List or Interactive Quiz */}
+        <div ref={quizSectionRef} className="space-y-3">
           <div className="flex items-center justify-between border-b border-[#e5e5d1]/60 pb-1.5">
             <div className="flex gap-1 bg-[#f2f0e9] p-1 rounded-lg border border-[#e5e5d1]/50">
               <button
                 onClick={() => setIsQuizActive(false)}
-                className={`text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded transition-all cursor-pointer select-none ${
+                className={`text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded transition-all cursor-pointer select-none ${
                   !isQuizActive 
                     ? 'bg-white text-[#5a5a40] shadow-xs border border-[#e5e5d1]/10' 
-                    : 'text-[#8a8a70] hover:text-[#5a5a40]'
+                    : 'text-[#6b6b52] hover:text-[#2a2a1e]'
                 }`}
               >
                 Miejsca ({filteredEventsForList.length})
@@ -600,20 +650,20 @@ export default function Sidebar({
                     setQuizScore(0);
                     setShuffleSeed(prev => prev + 1);
                   }}
-                  className={`text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded transition-all cursor-pointer select-none flex items-center gap-1 ${
+                  className={`text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded transition-all cursor-pointer select-none flex items-center gap-1 ${
                     isQuizActive 
                       ? 'bg-white text-[#a64d32] shadow-xs border border-[#e5e5d1]/10' 
-                      : 'text-[#8a8a70] hover:text-[#a64d32]'
+                      : 'text-[#6b6b52] hover:text-[#a64d32]'
                   }`}
                 >
-                  <HelpCircle className="w-3 h-3 text-[#a64d32]" />
+                  <HelpCircle className="w-3.5 h-3.5 text-[#a64d32]" aria-hidden="true" />
                   Miniquiz ({currentQuizQuestions.length})
                 </button>
               )}
             </div>
             
             {!isQuizActive && (
-              <span className="text-[10px] uppercase font-mono font-semibold tracking-wider text-[#8a8a70]/80 pr-1">
+              <span className="text-xs uppercase font-mono font-semibold tracking-wider text-[#6b6b52] pr-1">
                 Chronologia
               </span>
             )}
@@ -623,10 +673,10 @@ export default function Sidebar({
             /* Render Interactive Biblical Quiz */
             <div className="bg-white rounded-xl border border-[#e5e5d1] p-4 space-y-4 shadow-sm animate-fade-in">
               <div className="flex items-center justify-between">
-                <span className="text-[9px] font-bold uppercase tracking-wider font-mono text-[#a64d32] bg-[#a64d32]/10 px-2   py-0.5 rounded">
+                <span className="text-xs font-bold uppercase tracking-wider font-mono text-[#a64d32] bg-[#a64d32]/10 px-2 py-0.5 rounded">
                   Miniquiz Biblijny
                 </span>
-                <span className="text-xs font-mono font-semibold text-[#8a8a70]">
+                <span className="text-xs font-mono font-semibold text-[#6b6b52]">
                   Krok {currentQuestionIndex + 1} z {currentQuizQuestions.length}
                 </span>
               </div>
@@ -642,8 +692,8 @@ export default function Sidebar({
               {currentQuestionIndex < currentQuizQuestions.length ? (
                 <div className="space-y-4">
                   <div className="space-y-1">
-                    <div className="text-[10px] font-bold font-mono text-[#5a5a40] uppercase flex items-center gap-1">
-                      <BookOpen className="w-3 h-3" />
+                    <div className="text-xs font-bold font-mono text-[#5a5a40] uppercase flex items-center gap-1">
+                      <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Źródło: {currentQuizQuestions[currentQuestionIndex].biblicalContext}</span>
                     </div>
                     <h4 className="font-serif text-sm font-bold text-[#2a2a1e] leading-snug">
@@ -667,7 +717,7 @@ export default function Sidebar({
                           buttonStyle = "bg-amber-50/75 border-amber-400 text-amber-800 ring-2 ring-amber-100 font-semibold";
                         }
                       } else if (hasSubmittedAnswer && idx === currentQuizQuestions[currentQuestionIndex].correctAnswerIndex) {
-                        buttonStyle = "bg-emerald-50/75 border-emerald-400 text-emerald-800/80 font-medium";
+                        buttonStyle = "bg-emerald-50/75 border-emerald-400 text-emerald-800 font-medium";
                       }
 
                       return (
@@ -683,7 +733,7 @@ export default function Sidebar({
                             !hasSubmittedAnswer ? 'cursor-pointer hover:border-amber-300' : 'cursor-default'
                           }`}
                         >
-                          <span className="font-bold font-mono text-[11px] uppercase mt-0.5 text-current shrink-0">
+                          <span className="font-bold font-mono text-xs uppercase mt-0.5 text-current shrink-0">
                             {String.fromCharCode(65 + idx)}.
                           </span>
                           <span>{option}</span>
@@ -696,8 +746,8 @@ export default function Sidebar({
                   {hasSubmittedAnswer ? (
                     <div className="space-y-3 pt-1 animate-fade-in">
                       <div className="p-3 rounded-lg bg-parchment-100/50 border border-parchment-200/90 space-y-1">
-                        <div className="text-[10px] font-bold font-mono text-[#a16207] uppercase">Komentarz Biblijno-Naukowy:</div>
-                        <p className="text-[11px] text-[#5a5a40] leading-relaxed text-justify">
+                        <div className="text-xs font-bold font-mono text-[#7c4a03] uppercase">Komentarz Biblijno-Naukowy:</div>
+                        <p className="text-xs text-[#5a5a40] leading-relaxed text-justify">
                           {currentQuizQuestions[currentQuestionIndex].explanation}
                         </p>
                       </div>
@@ -737,14 +787,14 @@ export default function Sidebar({
               ) : (
                 /* Quiz Complete Result Panel */
                 <div className="text-center py-4 space-y-4 animate-fade-in bg-[#fcfbf7] rounded-lg border border-[#e5e5d1] p-3">
-                  <div className="inline-flex p-3 rounded-full bg-amber-50 border border-amber-200 text-amber-600">
-                    <Award className="w-8 h-8 animate-bounce" />
+                  <div className="inline-flex p-3 rounded-full bg-amber-50 border border-amber-200 text-amber-700">
+                    <Award className="w-8 h-8 animate-bounce" aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 className="font-serif text-base font-extrabold text-[#2a2a1e]">
+                    <h4 className="font-serif text-base font-extrabold text-[#2a2a1e]">
                       Quiz zakończony!
-                    </h3>
-                    <p className="text-xs text-[#8a8a70] mt-0.5 font-sans">
+                    </h4>
+                    <p className="text-xs text-[#6b6b52] mt-0.5 font-sans">
                       Uzyskany wynik na trasie: <strong className="text-[#2a2a1e] font-serif">{activeJourney.title}</strong>
                     </p>
                   </div>
@@ -753,7 +803,7 @@ export default function Sidebar({
                     {quizScore} / {currentQuizQuestions.length}
                   </div>
 
-                  <p className="text-[11px] text-[#8a8a70] max-w-xs mx-auto leading-relaxed px-2 font-sans">
+                  <p className="text-xs text-[#6b6b52] max-w-xs mx-auto leading-relaxed px-2 font-sans">
                     {quizScore === currentQuizQuestions.length 
                       ? "Perfekcyjnie! Odkryłeś wszystkie tajemnice historyczno-geograficzne tej podróży!" 
                       : "Doskonale! Każde pytanie przybliża Cię do pełnego zrozumienia dawnych krain."}
@@ -778,7 +828,7 @@ export default function Sidebar({
                       }}
                       className="flex-1 py-1.5 px-3 bg-[#a64d32] text-white text-xs font-bold rounded-lg hover:bg-[#8e381f] transition-all cursor-pointer flex items-center justify-center gap-1 select-none"
                     >
-                      <RefreshCw className="w-3.5 h-3.5" />
+                      <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                       Spróbuj Znowu
                     </button>
                   </div>
@@ -790,7 +840,7 @@ export default function Sidebar({
             <div className="space-y-1.5 divide-y divide-[#e5e5d1]/45">
               {filteredEventsForList.map(event => {
                 const isSelected = event.id === activeEventId;
-                const periodConfig = activeJourney.periods[event.period] || { markerBg: 'bg-[#8a8a70]' };
+                const periodConfig = activeJourney.periods[event.period] || { markerBg: 'bg-[#6b6b52]' };
                 const periodBulb = periodConfig.markerBg;
 
                 return (
@@ -810,20 +860,20 @@ export default function Sidebar({
                     </span>
 
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <h4 className={`text-xs font-serif font-bold text-[#2a2a1e] truncate ${isSelected ? 'text-[#5a5a40] font-extrabold' : ''}`}>
                           {event.name}
                         </h4>
-                        <span className="text-[9px] font-mono text-[#8a8a70]/80 ml-2 shrink-0">{event.bibleRef.split(';')[0]}</span>
+                        <span className="text-xs font-mono text-[#6b6b52] shrink-0">{event.bibleRef.split(';')[0]}</span>
                       </div>
-                      <div className="flex items-center gap-1 mt-0.5 text-[10px] text-[#8a8a70] truncate font-semibold">
-                        <MapPin className="w-3 h-3 text-[#8a8a70]/70 shrink-0" />
-                        <span>{event.locationName}</span>
+                      <div className="flex items-center gap-1 mt-0.5 text-xs text-[#6b6b52] truncate font-semibold">
+                        <MapPin className="w-3.5 h-3.5 text-[#6b6b52] shrink-0" aria-hidden="true" />
+                        <span className="truncate">{event.locationName}</span>
                       </div>
                     </div>
 
                     {/* Icon indicator */}
-                    <div className="flex-none p-1.5 rounded-md bg-[#f2f0e9]/80 text-[#8a8a70]">
+                    <div className="flex-none p-1.5 rounded-md bg-[#f2f0e9]/80 text-[#6b6b52]">
                       <StoryIcon iconName={event.iconName} className="w-3.5 h-3.5" />
                     </div>
                   </button>
@@ -831,7 +881,7 @@ export default function Sidebar({
               })}
 
               {filteredEventsForList.length === 0 && (
-                <div className="p-8 text-center text-xs text-[#8a8a70]/70 italic">
+                <div className="p-8 text-center text-xs text-[#6b6b52] italic">
                   Brak wyników spełniających kryteria wyszukiwania.
                 </div>
               )}
@@ -841,12 +891,6 @@ export default function Sidebar({
 
       </div>
 
-      {/* Aesthetic Scholar's Signature Footer */}
-      <div className="p-3 border-t border-[#e5e5d1] bg-[#f2f0e9]/40 text-center text-[10px] font-serif text-[#8a8a70]">
-        „Kto ma uszy do słuchania, niechaj słucha!” (Mk 4, 9)
-      </div>
-
     </div>
   );
 }
-

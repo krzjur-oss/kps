@@ -2,7 +2,7 @@ import type { Journey } from './types';
 
 export const nationsJourney: Journey = {
   "id": "nations",
-  "title": "Tablica Narodów (Genesis 10)",
+  "title": "Tablica Narodów (Księga Rodzaju 10)",
   "subtitle": "Pochodzenie narodów i terytoria osadnictwa wg Rodzaju 10",
   "description": "Unikalny dokument etnograficzno-geograficzny przedstawiający rozprzestrzenienie się ludzkości po potopie od trzech synów Noego: Jafeta, Chama i Sema.",
   "era": "Epoka Patriarchalna (Rdz 10, podsumowanie osadnictwa)",

@@ -63,7 +63,7 @@ export const isaiahJourneyJourney: Journey = {
       "lng": 35.228,
       "period": "proto_isaiah",
       "periodLabel": "Proto-Izajasz (Asyria)",
-      "bibleRef": "Iz 36, 1 - 37, 38; 2 Król 18-19",
+      "bibleRef": "Iz 36, 1 - 37, 38; 2 Krl 18-19",
       "desc": "Cudowne ocalenie oblężonego przez Asyryjczyków miasta dzięki zaufaniu Ezechiasza i prororoczym zapowiedziom Izajasza.",
       "fullDesc": "**Kontekst biblijno-historyczny:** W 701 r. p.n.e. asyryjski monarcha Sennacheryb najeżdża królestwo Judy, niszcząc warowne miasta (m.in. Lakisz) i otaczając Jerozolimę. Jego wysłannik (Rabszak) szydzi z zaufania Izraelitów pokładanego w Jahwe. Przerażony król Ezechiasz rozdziera szaty i prosi Izajasza o modlitwę. Prorok odpowiada dumną zapowiedzią: „Król asyryjski nie wejdzie do tego miasta!”. Tej samej nocy anioł Pański poraża obóz asyryjski, a Sennacheryb zmuszony jest do odwrotu.\n\n* **Odkrycia archeologiczne:** Potwierdzeniem tych przygotowań obronnych w Jerozolimie są wykopaliska tzw. Szerokiego Muru (Broad Wall) w dzisiejszej dzielnicy żydowskiej – gigantycznego muru obronnego wzniesionego w pośpiechu przez Ezechiasza o szerokości ponad 7 metrów, by chronić uchodźców z królestwa północnego, oraz słynny tunel wodny Siloe doprowadzający wodę ze źródła Gichon do wnętrza twierdzy.\n\n**Czytanie (Iz 37, 33-34):** „Dlatego tak mówi Pan o królu asyryjskim: «Nie wejdzie on do tego miasta ani nie wypuści tam strzały, nie nastawi przeciw niemu tarczy ani nie usypie przeciw niemu szańca. Powróci tą samą drogą, którą przybył».”",
       "iconName": "Shield",

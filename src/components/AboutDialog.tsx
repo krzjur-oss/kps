@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
+import { useModalAccessibility } from '../lib/useModalAccessibility';
 import { 
   X, 
   BookOpen, 
@@ -18,6 +19,9 @@ type TabType = 'about' | 'updates' | 'terms' | 'license';
 
 export default function AboutDialog({ onClose }: AboutDialogProps) {
   const [activeTab, setActiveTab] = useState<TabType>('about');
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useModalAccessibility(dialogRef, onClose);
 
   const tabs: { id: TabType; label: string; icon: any }[] = [
     { id: 'about', label: 'O programie', icon: BookOpen },
@@ -28,7 +32,14 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center px-4 bg-black/60 backdrop-blur-sm">
-      <div className="relative w-full max-w-3xl h-[85vh] md:h-[70vh] flex flex-col bg-[#fcfbf7] border-2 border-[#e5e5d1] rounded-xl shadow-2xl overflow-hidden font-sans text-[#2a2a1e]">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="about-dialog-title"
+        tabIndex={-1}
+        className="relative w-full max-w-3xl h-[85vh] md:h-[70vh] flex flex-col bg-[#fcfbf7] border-2 border-[#e5e5d1] rounded-xl shadow-2xl overflow-hidden font-sans text-[#2a2a1e] focus:outline-none"
+      >
         
         {/* Decorative corner borders */}
         <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-parchment-300 pointer-events-none rounded-tl-xl m-1.5 opacity-55"></div>
@@ -43,8 +54,8 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
               <Award className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-serif text-lg font-bold uppercase tracking-wider">O Programie i Licencji</h2>
-              <p className="text-[10px] font-mono tracking-widest text-[#dcdcd0] uppercase">Krainy Pisma Świętego v1.22.0</p>
+              <h2 id="about-dialog-title" className="font-serif text-lg font-bold uppercase tracking-wider">O Programie i Licencji</h2>
+              <p className="text-xs font-mono tracking-widest text-[#dcdcd0] uppercase">Krainy Pisma Świętego v{__APP_VERSION__}</p>
             </div>
           </div>
           <button 
@@ -76,7 +87,7 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                         : 'bg-transparent border-transparent hover:bg-parchment-200/55 hover:border-parchment-300 text-[#5a5a40]'
                       }`}
                   >
-                    <Icon className={`w-4 h-4 flex-none ${isActive ? 'text-[#a64d32]' : 'text-[#8a8a70]'}`} />
+                    <Icon className={`w-4 h-4 flex-none ${isActive ? 'text-[#e8a890]' : 'text-[#6b6b52]'}`} aria-hidden="true" />
                     <span>{tab.label}</span>
                   </button>
                 );
@@ -98,7 +109,7 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                 </div>
                 <h3 className="font-serif text-xl font-bold text-[#2a2a1e]">Interaktywny Przewodnik Geograficzny</h3>
                 <p className="text-sm leading-relaxed text-[#4a4a35] font-serif">
-                  Wizualny program <strong>„Krainy Pisma Świętego”</strong> to nowoczesne dzieło multimedialne, stworzone w celu wiernego odwzorowania historycznego, topograficznego i teologicznego wymiaru tekstów biblijnych. Treść programu opiera się na autorytatywnych przekazach z <strong>Biblii Tysiąclecia (Wydanie V)</strong>, stanowiącej oficjalny i powszechnie uznany tekst liturgiczny Kościoła w Polsce.
+                  Wizualny program <strong>„Krainy Pisma Świętego”</strong> to nowoczesne dzieło multimedialne, stworzone w celu wiernego odwzorowania historycznego, topograficznego i teologicznego wymiaru tekstów biblijnych. Odniesienia biblijne oparte są na <strong>Biblii Tysiąclecia (wyd. V)</strong>. Uwaga: oficjalny tekst liturgiczny podaje Lekcjonarz mszalny i może się nieznacznie różnić od tekstu Biblii Tysiąclecia.
                 </p>
                 <p className="text-sm leading-relaxed text-[#4a4a35]">
                   Aplikacja łączy zaawansowaną technologię kartograficzną z głęboką analizą egzegetyczną. Trasy takie jak wędrówka Abrahama z Haranu do Kanaanu, 40-letnia wędrówka Mojżesza przez Synaj oraz cudowne wydarzenia z Ewangelii są tu usystematyzowane chronologicznie i osadzone na rzeczywistych współrzędnych geograficznych.
@@ -106,28 +117,32 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                 
                 <div className="p-4 bg-[#f4f2ea]/60 rounded-lg border border-[#e5e5d1] space-y-3">
                   <h4 className="text-xs uppercase tracking-wider font-bold text-[#2a2a1e] flex items-center gap-1.5 border-b border-[#e5e5d1] pb-1.5">
-                    <Heart className="w-3.5 h-3.5 text-[#a64d32]" /> Wykorzystane Źródła i Technologie
+                    <Heart className="w-3.5 h-3.5 text-[#a64d32]" aria-hidden="true" /> Wykorzystane Źródła i Technologie
                   </h4>
                   <ul className="text-xs text-[#5a5a40] space-y-2 leading-relaxed">
                     <li>
-                      📖 <strong>Teksty Pisma Świętego:</strong> Zaczerpnięte bezpośrednio z autoryzowanego przekładu <span className="text-[#a64d32] font-semibold">Biblii Tysiąclecia (Wydanie V)</span>.
+                      📖 <strong>Teksty Pisma Świętego:</strong> Odniesienia biblijne oparte są na <span className="text-[#a64d32] font-semibold">Biblii Tysiąclecia (wyd. V)</span>. Uwaga: oficjalny tekst liturgiczny podaje Lekcjonarz mszalny i może się nieznacznie różnić od tekstu Biblii Tysiąclecia.
                     </li>
                     <li>
-                      🛡 <strong>Informacje Teologiczno-Historyczne:</strong> Wygenerowane i zweryfikowane merytorycznie przez specjalistyczną wyszukiwarkę katolicką <a href="https://www.magisterium.com/pl" target="_blank" rel="noopener noreferrer" className="text-[#a64d32] font-semibold underline hover:text-[#2a2a1e] transition-colors">Magisterium AI</a>.
+                      🛡 <strong>Informacje Teologiczno-Historyczne:</strong> Opracowane z użyciem narzędzi AI (m.in. <a href="https://www.magisterium.com/pl" target="_blank" rel="noopener noreferrer" className="text-[#a64d32] font-semibold underline hover:text-[#2a2a1e] transition-colors">Magisterium AI</a>); wymagają weryfikacji redakcyjnej.
                     </li>
                     <li>
                       💻 <strong>Projekt i Rozwój Oprogramowania:</strong> Pełny projekt techniczny, algorytmy ruchu, interaktywne osie czasu oraz całość działania aplikacji powstały za pomocą platformy <span className="text-[#a64d32] font-semibold">Google AI Studio</span>.
                     </li>
                   </ul>
                 </div>
+
+                <blockquote className="p-3 bg-[#fcfbf7] border-l-4 border-[#a64d32] rounded-r-lg text-xs italic font-serif text-[#5a5a40]">
+                  „Kto ma uszy do słuchania, niechaj słucha!” (Mk 4, 9)
+                </blockquote>
               </div>
             )}
 
             {/* TAB 3: Updates */}
             {activeTab === 'updates' && (
               <div className="space-y-4 animate-fade-in">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-[#8a8a70]/10 text-[#8a8a70] border border-[#8a8a70]/25">
-                  <RefreshCw className="w-3.5 h-3.5" />
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-[#6b6b52]/10 text-[#6b6b52] border border-[#6b6b52]/25">
+                  <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                   Historia Wersji i Rozwoju
                 </div>
                               <div className="space-y-4 mt-2">
@@ -136,7 +151,7 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                     <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#a64d32]"></span>
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-[#a64d32]">Wersja 1.22.0 (Aktualna)</span>
-                      <span className="text-[10px] bg-parchment-200 px-1.5 py-0.5 rounded text-[#5a5a40] font-mono">Bieżąca</span>
+                      <span className="text-xs bg-parchment-200 px-1.5 py-0.5 rounded text-[#5a5a40] font-mono">Bieżąca</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Historia Królów Izraela i Judy (Stary Testament)</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
@@ -147,10 +162,10 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   </div>
 
                   {/* Wersja 1.21.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.21.0</span>
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.21.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Księga Rodzaju: Historia Józefa Egipskiego (Stary Testament)</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
@@ -161,10 +176,10 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   </div>
 
                   {/* Wersja 1.20.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.20.0</span>
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.20.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Wprowadzenie do Atlasu & Dynamiczne Tasowanie Quizów</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
@@ -175,40 +190,40 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   </div>
 
                   {/* Wersja 1.19.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.19.0</span>
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.19.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Księga Daniela: Wierność i Wizje Apokaliptyczne (Stary Testament)</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
                       • <strong>Nowa interaktywna podróż prorocza:</strong> Dodano kompletny szlak Księgi Daniela obejmujący 8 rozbudowanych stacji historyczno-geograficznych rozciągających się od Jerozolimy i Babilonu po Susę (dzisiejsze Shush w Iranie) i rzekę Tygrys.<br/>
                       • <strong>Kompletne opisy historyczno-teologiczne:</strong> Opracowano precyzyjny kontekst badawczy wokół niewoli babilońskiej, snu o posągu, cudownego ocalenia w piecu ognistym, tajemniczego napisu na uczcie Baltazara, ocalenia z lwiej jamy oraz wizji apokaliptycznych.<br/>
-                      • <strong>Interaktywny Quiz Wiedzy:</strong> Stworzono zestaw pytań i odpowiedzi sprawdzający i popularyzujący wiedzę o Księdze Daniela z odnośnikami do Biblii Tysiąclecia oraz precyzyznymi wyjaśnieniami merytorycznymi.<br/>
-                      • <strong>Dźwiękowy odtwarzacz Play/Pause:</strong> Zmieniono wygląd i funkcjonalność ikonki głośnika lektora w wersji mobilnej na intuicyjny i uniwersalny przycisk odtwarzania/pauzy, zapobiegając pomyłkom interpretacyjnym.
+                      • <strong>Interaktywny Quiz Wiedzy:</strong> Stworzono zestaw pytań i odpowiedzi sprawdzający i popularyzujący wiedzę o Księdze Daniela z odnośnikami do Biblii Tysiąclecia oraz precyzyjnymi wyjaśnieniami merytorycznymi.<br/>
+                      • <strong>Dźwiękowy odtwarzacz Play/Pause:</strong> Zmieniono wygląd i funkcjonalność ikonki głośnika lektora w wersji mobilnej na intuicyjny i uniwersalny przycisk odtwarzania/zatrzymania, zapobiegając pomyłkom interpretacyjnym.
                     </p>
                   </div>
 
                   {/* Wersja 1.18.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.18.0</span>
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.18.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Księga Rodzaju: Historia Noego, Potopu i Przymierza (Stary Testament)</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
                       • <strong>Przedstawienie geografii potopu:</strong> Dodano nową, interaktywną mapę osadzoną w historyczno-teologicznym kontekście Księgi Rodzaju (Rdz 6-9), łącząc początki w Mezopotamii z osadzeniem arki na Górach Ararat.<br/>
                       • <strong>Faza zalania i geologia (hebr. *erets*):</strong> Oznaczono topograficzne ramy Bliskiego Wschodu, z teologicznym ujęciem pojęcia całego globu vs. zamieszkanego regionu oraz naukowym odniesieniem do lokalnych powodzie u przeciwników globalnego potopu.<br/>
-                      • <strong>Symbolika teologiczna i przypisy:</strong> Umieszczono głębokie odniesienia do Ojców Kościoła (Hieronim, Augustyn) prefigurujące arkę jako Kościół, a gołębice i tęczę jako pojednanie, z precyzyznymi przypisami i odnośnikami do naukowych katolickich źródeł <em>Magisterium AI</em>.<br/>
+                      • <strong>Symbolika teologiczna i przypisy:</strong> Umieszczono głębokie odniesienia do Ojców Kościoła (Hieronim, Augustyn) prefigurujące arkę jako Kościół, a gołębice i tęczę jako pojednanie, z precyzyjnymi przypisami i odnośnikami do narzędzi AI (m.in. <em>Magisterium AI</em>).<br/>
                       • <strong>Kompletny quiz wiedzy:</strong> Opracowano interaktywny zestaw pytań i odpowiedzi sprawdzający wiadomości o arce, jej wymiarach metrycznych i przebiegu ocalenia.
                     </p>
                   </div>
 
                   {/* Wersja 1.17.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.17.0</span>
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.17.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Księga Izajasza: Proroctwo i Wygnanie (Stary Testament)</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
@@ -219,10 +234,10 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   </div>
 
                   {/* Wersja 1.16.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.16.0</span>
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.16.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Księga Królewska: Prorok Eliasz (Stary Testament)</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
@@ -233,10 +248,10 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   </div>
 
                   {/* Wersja 1.15.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.15.0</span>
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.15.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Księga Samuela: Prorok i Sędzia</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
@@ -247,10 +262,10 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   </div>
 
                   {/* Wersja 1.14.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.14.0</span>
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.14.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Księga Rut: Opowieść o Wierności i Odkupieniu</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
@@ -260,38 +275,38 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   </div>
 
                   {/* Wersja 1.13.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.13.0</span>
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.13.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Przewodnik po Aplikacji (Interaktywny Samouczek)</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
                       • <strong>Wprowadzenie dla Użytkowników:</strong> Wdrożono piękny, wieloetapowy, interaktywny przewodnik krok-po-kroku (samouczek) ułatwiający zapoznanie się z bogactwem funkcji atlasu.<br/>
-                      • <strong>Kluczowe Kroki:</strong> Samouczek objaśnia wybór szlaków i epok, nawigowanie na mapie, czytanie tekstów źródłowych (Złoty Standard V wydania Biblii Tysiąclecia), korzystanie z polskiego Syntezatora Mowy (Autolektora) oraz sprawdzanie wiedzy w quizach.<br/>
+                      • <strong>Kluczowe Kroki:</strong> Samouczek objaśnia wybór szlaków i epok, nawigowanie na mapie, odniesienia do V wydania Biblii Tysiąclecia, korzystanie z polskiego Syntezatora Mowy (Lektora) oraz sprawdzanie wiedzy w quizach.<br/>
                       • <strong>Przyjazne Opcje:</strong> Użytkownik ma pełną swobodę przewijania, przechodzenia wstecz oraz wygodnego pominięcia całego przewodnika jednym kliknięciem.
                     </p>
                   </div>
 
                   {/* Wersja 1.12.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.12.0</span>
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.12.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Śladami św. Piotra Apostoła (Nowy Testament)</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
                       • <strong>Bieg Ewangelii i Tradycji:</strong> Odtworzono szczegółową, chronologiczną trasę Szymona Piotra od galilejskiego rzemiosła po rzymskie męczeństwo.<br/>
-                      • <strong>Etap Galilejski i Judejski:</strong> Przedstawiono powołanie w Kafarnaum, wyznanie prymatu pod Cezareą Filipową, odnowienie misji w Tabha, przewodnictwo w Jerozolimie, doniosłe wizje w Joppie oraz chrzest Korneliusza v Cezarei Maritima.<br/>
+                      • <strong>Etap Galilejski i Judejski:</strong> Przedstawiono powołanie w Kafarnaum, wyznanie prymatu pod Cezareą Filipową, odnowienie misji w Tabha, przewodnictwo w Jerozolimie, doniosłe wizje w Joppie oraz chrzest Korneliusza w Cezarei Maritima.<br/>
                       • <strong>Wymiar Europejski i Misyjny:</strong> Ukazano posługę na stolicy w Antiochii Syryjskiej oraz męczeńską śmierć w Rzymie (Wzgórze Watykańskie), wraz z aspektami archeologicznymi (dom w Kafarnaum, nekropolia pod Bazyliką św. Piotra).
                     </p>
                   </div>
 
                   {/* Wersja 1.11.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.11.0</span>
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.11.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Śladami Apostołów i Wczesnych Misjonarzy</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
@@ -302,10 +317,10 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   </div>
 
                   {/* Wersja 1.10.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.10.0</span>
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.10.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Wojny i Podboje Izraela w Starym Testamencie</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
@@ -316,10 +331,10 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   </div>
 
                   {/* Wersja 1.9.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.9.0</span>
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.9.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Ucieleśnienie Wiary, Cuda i Droga Świętej Rodziny</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
@@ -330,10 +345,10 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   </div>
 
                   {/* Wersja 1.8.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.8.0</span>
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.8.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Asystent Dźwiękowy, Miniquiz Biblijny i Statystyki Geograficzne</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
@@ -344,10 +359,10 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   </div>
 
                   {/* Wersja 1.7.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.7.0</span>
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.7.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Dzieje Patriarchów (Droga Abrahama, Izaaka i Jakuba)</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
@@ -358,10 +373,10 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   </div>
 
                   {/* Wersja 1.6.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.6.0</span>
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.6.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Udoskonalenie Podróży św. Pawła (Efez, Ateny i inne)</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
@@ -371,25 +386,25 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   </div>
 
                   {/* Wersja 1.5.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.5.0</span>
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.5.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Tablica Narodów (Księga Rodzaju 10)</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
                       • Dodano nową, interaktywną ścieżkę Starego Testamentu: <strong>Tablica Narodów (Genesis 10)</strong> (27 punktów geograficzno-etnograficznych).<br/>
-                      • Przedstawiono pochodzenie ludzkości od trzech synów Noego: Jafeta, Chama i Sema wraz z autoryzowanymi cytatami z Biblii Tysiąclecia V wydania i precyzyjną lokalizacją.<br/>
+                      • Przedstawiono pochodzenie ludzkości od trzech synów Noego: Jafeta, Chama i Sema wraz ze streszczeniami i odniesieniami do V wydania Biblii Tysiąclecia oraz lokalizacją.<br/>
                       • Zmapowano osadnictwo w basenie Morza Śródziemnego, Europie, Azji Mniejszej, Bliskim Wschodzie oraz Afryce Północnej.<br/>
                       • Dodano specjalny punkt podsumowujący precyzyjne <strong>granice Kanaanu</strong> zgodnie z Rdz 10, 19.
                     </p>
                   </div>
 
                   {/* Wersja 1.4.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.4.0</span>
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.4.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Podział Ziemi Obiecanej (Księga Jozuego)</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
@@ -402,9 +417,9 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   </div>
 
                   {/* Wersja 1.3.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
-                    <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.3.0</span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
+                    <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.3.0</span>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Rozszerzenie o Stary Testament</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
                       • Dodano kompletną mapę i chronologiczną podróż <strong>patriarchy Abrahama</strong> (11 stacji) od Haranu do Makpeli.<br/>
@@ -414,9 +429,9 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   </div>
 
                   {/* Wersja 1.1.0 */}
-                  <div className="relative pl-5 border-l-2 border-[#8a8a70] space-y-1">
-                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8a8a70]"></span>
-                    <span className="text-xs font-bold text-[#8a8a70]">Wersja 1.1.0</span>
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
+                    <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.1.0</span>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Podróże św. Pawła</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
                       Zaimplementowano trzy niezależne, szczegółowe mapy podróży misyjnych św. Pawła wraz z opisami teologiczno-historycznymi (I, II, III podróż misyjna).
@@ -425,7 +440,7 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
 
                   {/* Wersja 1.0.0 */}
                   <div className="relative pl-5 border-l-2 border-parchment-300 space-y-1">
-                    <span className="absolute -left-[px] top-1.5 w-2.5 h-2.5 rounded-full bg-parchment-300"></span>
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-parchment-300"></span>
                     <span className="text-xs font-bold text-parchment-400">Wersja 1.0.0</span>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Inicjalna Publikacja</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
@@ -492,14 +507,14 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                     Surowy Zakaz Kopiowania i Modyfikacji
                   </h4>
                   <p className="text-xs text-red-900 leading-relaxed">
-                    <strong>Wszelkie prawa autorskie do tego oprogramowania są zastrzeżone.</strong> Zabrania się kopiowania, powielania, dystrybuowania kodu źródłowego, elementów interfejsu graficznego, unikalnych zestawień współrzędnych i opisów bez uprzedniej **pisemnej zgody**. 
+                    <strong>Wszelkie prawa autorskie do tego oprogramowania są zastrzeżone.</strong> Zabrania się kopiowania, powielania, dystrybuowania kodu źródłowego, elementów interfejsu graficznego, unikalnych zestawień współrzędnych i opisów bez uprzedniej <strong>pisemnej zgody</strong>. 
                   </p>
                   <p className="text-xs text-red-900 leading-relaxed font-semibold">
                     Zabrania się dekompilowania, tworzenia dzieł zależnych oraz modyfikowania struktury programu bez pisemnego uprawnienia.
                   </p>
                 </div>
 
-                <p className="text-[10px] text-parchment-900/50 font-sans text-center pt-2">
+                <p className="text-xs text-[#6b6b52] font-sans text-center pt-2">
                   Copyright © 2026 Krainy Pisma Świętego. Wszystkie prawa zastrzeżone.
                 </p>
               </div>
@@ -513,7 +528,7 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
 
         {/* Modal Footer */}
         <footer className="flex-none bg-[#f4f2ea] px-6 py-3.5 border-t border-[#e5e5d1] flex items-center justify-between">
-          <span className="text-[10px] text-[#8a8a70] font-serif">
+          <span className="text-xs text-[#6b6b52] font-serif">
             Ad Maiorem Dei Gloriam
           </span>
           <button

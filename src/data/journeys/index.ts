@@ -40,7 +40,8 @@ export async function loadJourney(id: string): Promise<Journey> {
   }
   const loader = journeyLoaders[id];
   if (!loader) {
-    return introJourney;
+    console.warn(`[loadJourney] Nieznane ID trasy: "${id}"`);
+    throw new Error(`Nieznane ID trasy: "${id}"`);
   }
   const mod = await loader();
   const journey = mod.default;

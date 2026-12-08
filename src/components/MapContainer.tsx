@@ -3,26 +3,6 @@ import L from 'leaflet';
 import { JourneyEvent, Journey } from '../data/journeysData';
 import { Layers, Compass } from 'lucide-react';
 
-// Defensive runtime safeguard for Leaflet DomUtil
-if (typeof window !== 'undefined' && L && L.DomUtil) {
-  const origGetPos = L.DomUtil.getPosition;
-  if (origGetPos) {
-    L.DomUtil.getPosition = function (el: HTMLElement) {
-      if (!el) {
-        return new L.Point(0, 0);
-      }
-      return origGetPos.call(this, el);
-    };
-  }
-  const origSetPos = L.DomUtil.setPosition;
-  if (origSetPos) {
-    L.DomUtil.setPosition = function (el: HTMLElement, point: L.Point) {
-      if (!el) return;
-      origSetPos.call(this, el, point);
-    };
-  }
-}
-
 interface MapContainerProps {
   events: JourneyEvent[];
   activeEventId: number | null;
@@ -80,7 +60,7 @@ export default function MapContainer({
 
     // Initial size invalidation trigger to prevent gray tiles layout issue
     const initTimer = setTimeout(() => {
-      if (mapRef.current && (mapRef.current as any)._mapPane) {
+      if (mapRef.current === map && (map as unknown as { _mapPane?: HTMLElement })._mapPane) {
         map.invalidateSize();
       }
     }, 150);
@@ -88,14 +68,14 @@ export default function MapContainer({
     // Clean up on unmount
     return () => {
       clearTimeout(initTimer);
-      if (mapRef.current) {
-        try {
-          mapRef.current.stop();
-          mapRef.current.remove();
-        } catch {
-          // ignore
-        }
+      if (mapRef.current === map) {
         mapRef.current = null;
+      }
+      try {
+        map.stop();
+        map.remove();
+      } catch {
+        // ignore if container already detached
       }
     };
   }, []);
@@ -103,16 +83,16 @@ export default function MapContainer({
   // Resize handler to avoid leaflet grey tile issues on screen rotation/mobile view updates
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
+    if (!map || !(map as unknown as { _mapPane?: HTMLElement })._mapPane) return;
 
     const timer = setTimeout(() => {
-      if (mapRef.current && (mapRef.current as any)._mapPane) {
+      if (mapRef.current === map && (map as unknown as { _mapPane?: HTMLElement })._mapPane) {
         map.invalidateSize();
       }
     }, 200);
 
     const handleResize = () => {
-      if (mapRef.current && (mapRef.current as any)._mapPane) {
+      if (mapRef.current === map && (map as unknown as { _mapPane?: HTMLElement })._mapPane) {
         map.invalidateSize();
       }
     };
@@ -132,8 +112,9 @@ export default function MapContainer({
     }
 
     const map = mapRef.current;
-    if (!map || !(map as any)._mapPane) return;
+    if (!map || !(map as unknown as { _mapPane?: HTMLElement })._mapPane) return;
 
+    map.stop();
     map.flyTo(activeJourney.mapCenter, activeJourney.mapZoom, {
       animate: true,
       duration: 1.8
@@ -157,14 +138,15 @@ export default function MapContainer({
     let attribution = '';
 
     if (mapTheme === 'satellite') {
+      // TODO(właściciel): potwierdź warunki użycia Esri World_Imagery w wersji produkcyjnej (klucz/konto ArcGIS lub zmiana dostawcy).
       url = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
       attribution = 'Tiles &copy; Esri &mdash; Sources: Esri, Earthstar Geographics, GIS User Community';
     } else {
       url = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-      attribution = '&copy; OpenStreetMap contributors';
+      attribution = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors';
     }
 
-    const tileLayer = L.tileLayer(url, { attribution }).addTo(map);
+    const tileLayer = L.tileLayer(url, { attribution, crossOrigin: '' }).addTo(map);
     tileLayerRef.current = tileLayer;
   }, [mapTheme]);
 
@@ -249,7 +231,7 @@ export default function MapContainer({
       titleEl.textContent = event.name;
 
       const locEl = document.createElement('div');
-      locEl.className = 'text-[10px] text-slate-500 font-semibold text-center mt-0.5';
+      locEl.className = 'text-xs text-[#6b6b52] font-semibold text-center mt-0.5';
       locEl.textContent = event.locationName;
 
       tooltipContainer.appendChild(titleEl);
@@ -392,26 +374,26 @@ export default function MapContainer({
   // Zoom/Center to Active Event
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !(map as any)._mapPane || activeEventId === null) return;
+    if (!map || !(map as unknown as { _mapPane?: HTMLElement })._mapPane || activeEventId === null) return;
 
     const activeEvent = events.find(e => e.id === activeEventId);
     if (activeEvent) {
-      // Pan to the active point with high-quality smooth flyTo Animation
-      // Use wider zoom (e.g. 7.8) for ancient Abraham/Exodus lands.
       const targetZoom = (activeJourney.id === 'abraham' || activeJourney.id === 'exodus') ? 7.8 : 9.8;
+      map.stop();
       map.flyTo([activeEvent.lat, activeEvent.lng], targetZoom, {
         animate: true,
         duration: 1.5,
       });
     }
-  }, [activeEventId]);
+  }, [activeEventId, events, activeJourney.id]);
 
   // Reset View to fit all bounds
   const handleResetView = () => {
     const map = mapRef.current;
-    if (!map || events.length === 0) return;
+    if (!map || !(map as unknown as { _mapPane?: HTMLElement })._mapPane || events.length === 0) return;
 
     const bounds = L.latLngBounds(events.map(e => [e.lat, e.lng]));
+    map.stop();
     map.flyToBounds(bounds, {
       padding: [40, 40],
       duration: 1.5
@@ -419,11 +401,15 @@ export default function MapContainer({
   };
 
   const handleZoomIn = () => {
-    mapRef.current?.zoomIn();
+    const map = mapRef.current;
+    if (!map || !(map as unknown as { _mapPane?: HTMLElement })._mapPane) return;
+    map.zoomIn();
   };
 
   const handleZoomOut = () => {
-    mapRef.current?.zoomOut();
+    const map = mapRef.current;
+    if (!map || !(map as unknown as { _mapPane?: HTMLElement })._mapPane) return;
+    map.zoomOut();
   };
 
   return (
@@ -438,6 +424,7 @@ export default function MapContainer({
           onClick={handleZoomIn}
           className="w-10 h-10 rounded-lg bg-parchment-50 border border-parchment-300 text-parchment-900 font-bold flex items-center justify-center hover:bg-parchment-100 transition-colors cursor-pointer select-none text-xl"
           title="Przybliż"
+          aria-label="Przybliż mapę"
         >
           +
         </button>
@@ -445,6 +432,7 @@ export default function MapContainer({
           onClick={handleZoomOut}
           className="w-10 h-10 rounded-lg bg-parchment-50 border border-[#e5e5d1] text-parchment-900 font-bold flex items-center justify-center hover:bg-parchment-100 transition-colors cursor-pointer select-none text-xl"
           title="Oddal"
+          aria-label="Oddal mapę"
         >
           −
         </button>
@@ -452,8 +440,9 @@ export default function MapContainer({
           onClick={handleResetView}
           className="w-10 h-10 rounded-lg bg-parchment-50 border border-[#e5e5d1] text-parchment-900 flex items-center justify-center hover:bg-parchment-100 transition-colors cursor-pointer"
           title="Zresetuj widok na całą trasę"
+          aria-label="Zresetuj widok na całą trasę"
         >
-          <Compass className="w-5 h-5" />
+          <Compass className="w-5 h-5" aria-hidden="true" />
         </button>
       </div>
 
@@ -485,11 +474,11 @@ export default function MapContainer({
 
       {/* Dynamic Map Legend in bottom-left */}
       <div className="absolute bottom-4 left-4 z-20 hidden md:flex flex-col gap-2 p-3 bg-parchment-50/95 backdrop-blur-xs border border-parchment-300 rounded-lg shadow-md text-xs text-parchment-900 min-w-44">
-        <h4 className="font-serif font-bold tracking-wide uppercase text-[10px] text-[#8a8a70] border-b border-parchment-200 pb-1 mb-1">
+        <h4 className="font-serif font-bold tracking-wide uppercase text-xs text-[#6b6b52] border-b border-parchment-200 pb-1 mb-1">
           Etapy Podróży
         </h4>
         {Object.values(activeJourney.periods).map((p: any) => {
-          let dotColor = 'bg-[#8a8a70]';
+          let dotColor = 'bg-[#6b6b52]';
           if (p.id === 'galilea' || p.id === 'cypr' || p.id === 'efez') {
             dotColor = 'bg-[#a64d32]';
           } else if (p.id === 'podroz' || p.id === 'grecja' || p.id === 'powrot' || p.id === 'pizydia') {
@@ -498,8 +487,8 @@ export default function MapContainer({
           
           return (
             <div key={p.id} className="flex items-center gap-2">
-              <span className={`w-3 h-3 rounded-full ${dotColor} ring-2 ring-white shadow-xs`}></span>
-              <span className="text-[#3c3c3c] font-sans text-[11px] leading-tight">{p.label}</span>
+              <span className={`w-3 h-3 rounded-full ${dotColor} ring-2 ring-white shadow-xs shrink-0`}></span>
+              <span className="text-[#3c3c3c] font-sans text-xs leading-tight">{p.label}</span>
             </div>
           );
         })}

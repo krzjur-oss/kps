@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
+import { useModalAccessibility } from '../lib/useModalAccessibility';
 import { 
   X, 
   Map, 
@@ -27,18 +28,21 @@ interface Step {
 
 export default function TutorialDialog({ onClose }: TutorialDialogProps) {
   const [currentStep, setCurrentStep] = useState(0);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useModalAccessibility(dialogRef, onClose);
 
   const steps: Step[] = [
     {
       title: "Witamy w Atlasie!",
       subtitle: "Interaktywna podróż przez karty Pisma Świętego",
-      description: "Program „Krainy Pisma Świętego” to zaawansowany przewodnik łączący geografię, historię, archeologię i teologię. Odkrywaj szlaki biblijne od Genesis po kres Dziejów Apostolskich.",
+      description: "Program „Krainy Pisma Świętego” to zaawansowany przewodnik łączący geografię, historię, archeologię i teologię. Odkrywaj szlaki biblijne od Księgi Rodzaju po kres Dziejów Apostolskich.",
       icon: Compass,
       color: "text-[#a64d32] bg-[#a64d32]/10 border-[#a64d32]/20",
       bulletPoints: [
         "Przemieszczaj się w czasie od Patriarchów (ok. 1850 r. p.n.e.) po I wiek n.e.",
-        "Studiuj cytaty oparte na autorytatywnym V wydaniu Biblii Tysiąclecia.",
-        "Przedsięwźmij fascynujący dialog z historią i geografią zbawienia."
+        "Odniesienia biblijne oparte są na Biblii Tysiąclecia (wyd. V). Uwaga: oficjalny tekst liturgiczny podaje Lekcjonarz mszalny i może się nieznacznie różnić od tekstu Biblii Tysiąclecia.",
+        "Przedsięweź fascynujący dialog z historią i geografią zbawienia."
       ]
     },
     {
@@ -67,38 +71,38 @@ export default function TutorialDialog({ onClose }: TutorialDialogProps) {
     },
     {
       title: "Krok 3: Analiza i Słowo Boże",
-      subtitle: "Wiarygodne komentarze i tło naukowe",
-      description: "Dla każdej wybranej stacji otrzymujesz pełny pakiet wiarygodnej wiedzy biblijnej, archeologicznej oraz historycznej zweryfikowanej we współpracy z Magisterium AI.",
+      subtitle: "Komentarze historyczne i tło archeologiczne",
+      description: "Dla każdej wybranej stacji otrzymujesz streszczenie wydarzenia, odniesienie biblijne oraz kontekst biblijno-historyczny opracowany z użyciem narzędzi AI (m.in. Magisterium AI), wymagający weryfikacji redakcyjnej.",
       icon: BookOpen,
       color: "text-[#a64d32] bg-[#fcfbf7] border-[#e5e5d1]",
       bulletPoints: [
-        "Skompletowane teksty i cytaty z V wydania Biblii Tysiąclecia.",
-        "Znakomite tło archeologiczne wskazujące na konkretne wykopaliska (np. dom św. Piotra).",
+        "Streszczenia i odniesienia biblijne oparte na V wydaniu Biblii Tysiąclecia.",
+        "Tło archeologiczne wskazujące na konkretne wykopaliska (np. dom św. Piotra).",
         "Przegląd współczesnych państw, na obszarze których leżą dzisiejsze stacje biblijne."
       ]
     },
     {
-      title: "Krok 4: Autolektor i Autoodtwarzanie",
+      title: "Krok 4: Lektor i Autoodtwarzanie",
       subtitle: "Multimedialny asystent głosu i ruchu",
-      description: "Jeśli wolisz chłonąć wiedzę bez ciągłego klikania, aplikacja oferuje zaawansowany system automatycznego odtwarzania i odczytywania opisów.",
+      description: "Jeśli wolisz słuchać opisów bez ciągłego klikania, aplikacja oferuje obsługę lektora oraz automatyczne przewijanie kolejnych stacji.",
       icon: Volume2,
       color: "text-sky-700 bg-sky-50 border-sky-200",
       bulletPoints: [
-        "Kliknij ikonę głośnika „Czytaj na głos” na panelu bocznym lub dolnym pasku, by usłyszeć lektora.",
-        "Włącz przycisk „Autoodtwarzanie” (Play) na dole, by trasa przewijała się samoczynnie.",
-        "Zsynchronizuj autoprzewijanie ze skończeniem wypowiedzi lektora dla pełnej harmonii."
+        "Kliknij przycisk „Odtwórz” przy sekcji Streszczenie na panelu bocznym (lub ikonę lektora na karcie mobilnej), aby usłyszeć lektora; przycisk „Zatrzymaj” przerywa odtwarzanie.",
+        "Włącz przycisk „Autoodtwarzanie” na dolnym pasku, by trasa przewijała się samoczynnie.",
+        "Zaznacz „Czytaj automatycznie (lektor)”, aby po zakończeniu wypowiedzi lektora automatycznie przejść do kolejnej stacji."
       ]
     },
     {
       title: "Krok 5: Sprawdź Swoją Wiedzę!",
-      subtitle: "Interaktywne miniquizy biblijne",
-      description: "Aby nauka stała się zabawą i ugruntowała wiedzę, każda trasa posiada swój spersonalizowany, interaktywny quiz z natychmiastowym wyjaśnieniem.",
+      subtitle: "Interaktywne miniquizy dla tras",
+      description: "Aby utrwalić zdobytą wiedzę, dla większości tras przygotowano interaktywny miniquiz dla całej trasy z natychmiastowym wyjaśnieniem odpowiedzi.",
       icon: HelpCircle,
-      color: "text-purple-700 bg-purple-5 border-purple-200",
+      color: "text-purple-700 bg-purple-50 border-purple-200",
       bulletPoints: [
-        "Przełącz się na zakładkę „Quiz” na panelu bocznym obok „Opisu stacji”.",
-        "Wybierz właściwe spośród czterech możliwych odpowiedzi i zobacz wynik.",
-        "Zapoznaj się ze szczegółowymi wyjaśnieniami u dołu każdego pytania badającego detale."
+        "Przełącz się na zakładkę „Miniquiz” obok zakładki „Miejsca” w panelu bocznym (lub użyj przycisku „Miniquiz tej trasy” w karcie stacji).",
+        "Wybierz jedną z czterech możliwych odpowiedzi i zatwierdź swój wybór.",
+        "Zapoznaj się z komentarzem biblijno-historycznym pod pytaniem i sprawdź wynik końcowy."
       ]
     }
   ];
@@ -122,7 +126,14 @@ export default function TutorialDialog({ onClose }: TutorialDialogProps) {
 
   return (
     <div className="fixed inset-0 z-[99999] flex items-center justify-center px-4 bg-black/70 backdrop-blur-md">
-      <div className="relative w-full max-w-xl bg-[#fcfbf7] border-2 border-[#e5e5d1] rounded-2xl shadow-2xl overflow-hidden font-sans text-[#2a2a1e] flex flex-col max-h-[90vh]">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tutorial-dialog-title"
+        tabIndex={-1}
+        className="relative w-full max-w-xl bg-[#fcfbf7] border-2 border-[#e5e5d1] rounded-2xl shadow-2xl overflow-hidden font-sans text-[#2a2a1e] flex flex-col max-h-[90vh] focus:outline-none"
+      >
         
         {/* Corner frame ornaments */}
         <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-parchment-300 pointer-events-none rounded-tl-2xl m-1.5 opacity-55"></div>
@@ -133,15 +144,16 @@ export default function TutorialDialog({ onClose }: TutorialDialogProps) {
         {/* Header bar */}
         <header className="flex-none bg-parchment-900 text-white px-5 py-3.5 flex items-center justify-between border-b border-parchment-300/30">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#a64d32]" />
-            <span className="text-[10px] font-mono tracking-widest text-[#dcdcd0] uppercase">Przewodnik po Aplikacji</span>
+            <Sparkles className="w-4 h-4 text-[#e8a890]" aria-hidden="true" />
+            <span className="text-xs font-mono tracking-widest text-[#dcdcd0] uppercase">Przewodnik po Aplikacji</span>
           </div>
           <button 
             onClick={onClose}
-            className="p-1 rounded-full hover:bg-white/10 text-white/70 hover:text-white transition-all cursor-pointer"
-            aria-label="Pomiń"
+            className="p-1 rounded-full hover:bg-white/10 text-white/80 hover:text-white transition-all cursor-pointer"
+            aria-label="Zamknij samouczek"
+            id="tutorial-close-btn"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </header>
 
@@ -151,16 +163,16 @@ export default function TutorialDialog({ onClose }: TutorialDialogProps) {
             {/* Visual Header of current step */}
             <div className="flex items-center gap-4">
               <div className={`p-4 rounded-xl border flex-none ${stepData.color} shadow-sm`}>
-                <StepIcon className="w-8 h-8" />
+                <StepIcon className="w-8 h-8" aria-hidden="true" />
               </div>
               <div className="space-y-0.5">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#a64d32] font-semibold">
+                <span className="text-xs font-mono uppercase tracking-widest text-[#a64d32] font-semibold">
                   Krok {currentStep + 1} z {steps.length}
                 </span>
-                <h3 className="font-serif text-lg md:text-xl font-bold tracking-tight text-[#2a2a1e]">
+                <h2 id="tutorial-dialog-title" className="font-serif text-lg md:text-xl font-bold tracking-tight text-[#2a2a1e]">
                   {stepData.title}
-                </h3>
-                <p className="text-xs font-medium text-[#8a8a70] italic">
+                </h2>
+                <p className="text-xs font-medium text-[#6b6b52] italic">
                   {stepData.subtitle}
                 </p>
               </div>
@@ -191,7 +203,7 @@ export default function TutorialDialog({ onClose }: TutorialDialogProps) {
                 className={`h-2 rounded-full cursor-pointer transition-all ${
                   index === currentStep 
                     ? 'w-6 bg-[#a64d32]' 
-                    : 'w-2 bg-parchment-300 hover:bg-[#8a8a70]'
+                    : 'w-2 bg-parchment-300 hover:bg-[#6b6b52]'
                 }`}
                 aria-label={`Przejdź do kroku ${index + 1}`}
               />
@@ -203,7 +215,7 @@ export default function TutorialDialog({ onClose }: TutorialDialogProps) {
         <footer className="flex-none bg-[#f4f2ea] px-6 py-4 border-t border-[#e5e5d1] flex items-center justify-between">
           <button
             onClick={onClose}
-            className="px-3.5 py-1.5 hover:bg-parchment-250 rounded-lg text-xs font-semibold text-[#8a8a70] tracking-wide transition-all cursor-pointer"
+            className="px-3.5 py-1.5 hover:bg-parchment-250 rounded-lg text-xs font-semibold text-[#6b6b52] hover:text-[#2a2a1e] tracking-wide transition-all cursor-pointer"
           >
             Pomiń
           </button>
@@ -214,11 +226,11 @@ export default function TutorialDialog({ onClose }: TutorialDialogProps) {
               disabled={currentStep === 0}
               className={`flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#e5e5d1] text-xs font-semibold tracking-wide transition-all select-none
                 ${currentStep === 0 
-                  ? 'opacity-35 cursor-not-allowed bg-parchment-100 text-stone-400' 
+                  ? 'opacity-45 cursor-not-allowed bg-parchment-100 text-[#6b6b52]' 
                   : 'bg-white hover:bg-parchment-55 text-[#5a5a40] cursor-pointer'
                 }`}
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
+              <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Wstecz</span>
             </button>
 
@@ -227,7 +239,7 @@ export default function TutorialDialog({ onClose }: TutorialDialogProps) {
               className="flex items-center gap-1 px-4 py-1.5 bg-[#a64d32] hover:bg-[#8e3c23] text-white text-xs font-bold uppercase tracking-wider rounded-lg shadow-sm transition-all cursor-pointer"
             >
               <span>{currentStep === steps.length - 1 ? "Rozpocznij" : "Dalej"}</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
         </footer>

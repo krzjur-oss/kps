@@ -2,14 +2,15 @@ import { useEffect, useState, useRef } from 'react';
 import { JourneyEvent } from '../data/journeysData';
 import { 
   Play, 
-  Pause, 
+  Pause,
   ChevronLeft, 
   ChevronRight, 
   Timer, 
   RotateCcw, 
   Sparkles,
   Volume2,
-  VolumeX
+  VolumeX,
+  Settings
 } from 'lucide-react';
 
 interface TimelineControlProps {
@@ -21,6 +22,7 @@ interface TimelineControlProps {
   isAutoplaySpeechSynced: boolean;
   setIsAutoplaySpeechSynced: (synced: boolean) => void;
   isPlayingSpeech: boolean;
+  ttsAvailable: boolean;
   stopAllSpeechAndTransitions: () => void;
 }
 
@@ -33,17 +35,44 @@ export default function TimelineControl({
   isAutoplaySpeechSynced,
   setIsAutoplaySpeechSynced,
   isPlayingSpeech,
+  ttsAvailable,
   stopAllSpeechAndTransitions
 }: TimelineControlProps) {
-  const [speedMs, setSpeedMs] = useState(4000); // interval duration: default 4 seconds
+  const [speedMs, setSpeedMs] = useState(4000);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const playTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const nodeRefs = useRef<Record<number, HTMLButtonElement | null>>({});
+  const settingsMenuRef = useRef<HTMLDivElement | null>(null);
 
-  // Stop playing if everything is unmounted
   useEffect(() => {
     return () => {
       if (playTimerRef.current) clearInterval(playTimerRef.current);
     };
   }, []);
+
+  // Close settings popover on outside click or Escape
+  useEffect(() => {
+    if (!isSettingsOpen) return;
+
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (settingsMenuRef.current && !settingsMenuRef.current.contains(event.target as Node)) {
+        setIsSettingsOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsSettingsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isSettingsOpen]);
 
   // Sync isPlaying timer with activeEventId (only runs if speech is NOT synced)
   useEffect(() => {
@@ -54,13 +83,10 @@ export default function TimelineControl({
 
     if (isPlaying && activeEventId !== null && !isAutoplaySpeechSynced) {
       playTimerRef.current = setInterval(() => {
-        // Find next event id
         const currentIndex = events.findIndex(e => e.id === activeEventId);
         if (currentIndex < events.length - 1) {
-          // Go to next
           onSelectEvent(events[currentIndex + 1].id);
         } else {
-          // End of journey reached – loop back to first event!
           onSelectEvent(events[0].id);
         }
       }, speedMs);
@@ -71,7 +97,22 @@ export default function TimelineControl({
     };
   }, [isPlaying, activeEventId, speedMs, events, onSelectEvent, isAutoplaySpeechSynced]);
 
-  // Handle single-step changes
+  // Horizontally center active node inside the scrollable timeline track
+  useEffect(() => {
+    if (activeEventId === null) return;
+    const container = scrollContainerRef.current;
+    const activeNode = nodeRefs.current[activeEventId];
+    if (!container || !activeNode) return;
+    if (container.scrollWidth <= container.clientWidth) return;
+
+    const targetLeft =
+      activeNode.offsetLeft - container.clientWidth / 2 + activeNode.offsetWidth / 2;
+    container.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: 'smooth',
+    });
+  }, [activeEventId, events.length]);
+
   const handlePrev = () => {
     setIsPlaying(false);
     stopAllSpeechAndTransitions();
@@ -83,7 +124,7 @@ export default function TimelineControl({
     if (currentIndex > 0) {
       onSelectEvent(events[currentIndex - 1].id);
     } else {
-      onSelectEvent(events[events.length - 1].id); // loop back
+      onSelectEvent(events[events.length - 1].id);
     }
   };
 
@@ -98,13 +139,12 @@ export default function TimelineControl({
     if (currentIndex < events.length - 1) {
       onSelectEvent(events[currentIndex + 1].id);
     } else {
-      onSelectEvent(events[0].id); // loop back
+      onSelectEvent(events[0].id);
     }
   };
 
   const handleTogglePlay = () => {
     if (activeEventId === null) {
-      // Pick first event if none selected
       onSelectEvent(events[0].id);
     }
     if (isPlaying) {
@@ -123,108 +163,128 @@ export default function TimelineControl({
 
   const activeEvent = events.find(e => e.id === activeEventId) || null;
   const activeEventIndex = activeEventId !== null ? events.findIndex(e => e.id === activeEventId) : -1;
-  const progressPercent = activeEventIndex !== -1 
-    ? ((activeEventIndex + 1) / events.length) * 100 
-    : 0;
+  const progressRatio =
+    activeEventIndex > 0 && events.length > 1
+      ? activeEventIndex / (events.length - 1)
+      : 0;
+  const isOverflowScroll = events.length > 12;
 
   return (
-    <div className="w-full bg-parchment-50 border-t border-parchment-300 p-4 md:p-5 flex flex-col md:flex-row items-center gap-4 md:gap-6 shadow-[0_-5px_20px_rgba(0,0,0,0.04)] z-20">
+    <div className="w-full bg-parchment-50 border-t border-parchment-300 px-3 py-1.5 md:px-4 md:py-1 flex flex-col md:flex-row md:items-center gap-1.5 md:gap-4 shadow-[0_-5px_20px_rgba(0,0,0,0.04)] z-20 flex-none relative">
       
-      {/* 1. Left side controls: Play / Pause, Next, Prev, Reset */}
-      <div className="flex items-center gap-2 flex-none">
-        
-        {/* Step Previous */}
-        <button
-          onClick={handlePrev}
-          className="w-9 h-9 rounded-lg border border-parchment-350 bg-white flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-parchment-100 active:scale-95 transition-all cursor-pointer shadow-xs"
-          title="Poprzednia Stacja"
-          id="timeline-prev-click"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
+      {/* 1. Left side controls (and mobile step counter + settings trigger) */}
+      <div className="flex items-center justify-between md:justify-start gap-1.5 flex-none">
+        <div className="flex items-center gap-1.5">
+          {/* Step Previous */}
+          <button
+            type="button"
+            onClick={handlePrev}
+            className="w-8 h-8 rounded-lg border border-parchment-350 bg-white flex items-center justify-center text-[#5a5a40] hover:text-[#2a2a1e] hover:bg-parchment-100 active:scale-95 transition-all cursor-pointer shadow-xs"
+            title="Poprzednia stacja"
+            aria-label="Poprzednia stacja"
+            id="timeline-prev-click"
+          >
+            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+          </button>
 
-        {/* Toggle Play / Pause */}
-        <button
-          onClick={handleTogglePlay}
-          className={`h-11 px-5 rounded-lg flex items-center justify-center gap-2 font-bold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer hover:shadow-lg hover:translate-y-[-1px] active:translate-y-[1px] ${
-            isPlaying 
-              ? 'bg-[#a64d32] text-white hover:bg-[#8f3e27]' 
-              : 'bg-[#5a5a40] text-white hover:bg-[#4a4a35]'
-          }`}
-          title={isPlaying ? "Wstrzymaj autoodtwarzanie" : "Uruchom automatyczną pielgrzymkę"}
-          id="timeline-play-toggle"
-        >
-          {isPlaying ? (
-            <>
-              <Pause className="w-4 h-4 text-white fill-current" />
-              <span>Wstrzymaj</span>
-            </>
-          ) : (
-            <>
-              <Play className="w-4 h-4 text-white fill-current" />
-              <span>Autoodtwarzanie</span>
-            </>
-          )}
-        </button>
+          {/* Toggle Play / Stop */}
+          <button
+            type="button"
+            onClick={handleTogglePlay}
+            className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all shadow-sm cursor-pointer active:scale-95 ${
+              isPlaying 
+                ? 'bg-[#a64d32] text-white hover:bg-[#8f3e27]' 
+                : 'bg-[#5a5a40] text-white hover:bg-[#4a4a35]'
+            }`}
+            title={isPlaying ? "Zatrzymaj" : "Odtwórz automatycznie"}
+            aria-label={isPlaying ? "Zatrzymaj" : "Odtwórz automatycznie"}
+            aria-pressed={isPlaying}
+            id="timeline-play-toggle"
+          >
+            {isPlaying ? (
+              <Pause className="w-4 h-4 text-white fill-current" aria-hidden="true" />
+            ) : (
+              <Play className="w-4 h-4 text-white fill-current" aria-hidden="true" />
+            )}
+          </button>
 
-        {/* Step Next */}
-        <button
-          onClick={handleNext}
-          className="w-9 h-9 rounded-lg border border-parchment-350 bg-white flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-parchment-100 active:scale-95 transition-all cursor-pointer shadow-xs"
-          title="Następna Stacja"
-          id="timeline-next-click"
-        >
-          <ChevronRight className="w-5 h-5" />
-        </button>
+          {/* Step Next */}
+          <button
+            type="button"
+            onClick={handleNext}
+            className="w-8 h-8 rounded-lg border border-parchment-350 bg-white flex items-center justify-center text-[#5a5a40] hover:text-[#2a2a1e] hover:bg-parchment-100 active:scale-95 transition-all cursor-pointer shadow-xs"
+            title="Następna stacja"
+            aria-label="Następna stacja"
+            id="timeline-next-click"
+          >
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+          </button>
 
-        {/* Reset journey */}
-        <button
-          onClick={handleReset}
-          className="w-9 h-9 rounded-lg border border-parchment-300 bg-white flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
-          title="Zresetuj do Stacji 1"
-          id="timeline-reset-click"
-        >
-          <RotateCcw className="w-4 h-4" />
-        </button>
+          {/* Reset journey */}
+          <button
+            type="button"
+            onClick={handleReset}
+            className="w-8 h-8 rounded-lg border border-parchment-300 bg-white flex items-center justify-center text-[#6b6b52] hover:text-[#2a2a1e] hover:bg-parchment-100 transition-colors cursor-pointer"
+            title="Zresetuj do stacji 1"
+            aria-label="Zresetuj do stacji 1"
+            id="timeline-reset-click"
+          >
+            <RotateCcw className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* Mobile inline counter to keep mobile height compact */}
+        <div className="flex items-center gap-2 pr-10 md:hidden">
+          <span className="text-xs font-mono text-[#6b6b52] font-semibold">
+            Krok {activeEventIndex !== -1 ? activeEventIndex + 1 : 0} z {events.length}
+          </span>
+        </div>
       </div>
 
       {/* 2. Middle side: Timeline Progress Bar and Step Bubbles */}
-      <div className="flex-1 w-full space-y-2">
-        <div className="flex items-center justify-between text-xs text-[#8a8a70] font-medium">
-          <div className="flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#a64d32]" />
-            <span className="font-serif font-bold text-[#2a2a1e] tracking-tight text-sm">
+      <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+        <div className="flex items-center justify-between gap-2 text-xs leading-tight">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Sparkles className="w-3.5 h-3.5 text-[#a64d32] shrink-0" aria-hidden="true" />
+            <span className="font-serif font-bold text-[#2a2a1e] tracking-tight text-xs md:text-sm truncate">
               {activeEvent ? `${activeEvent.id}. ${activeEvent.name}` : 'Wybierz stację aby rozpocząć chronologię'}
             </span>
             {activeEvent && (
-              <span className="text-[10px] text-[#8a8a70]/80 font-mono hidden md:inline">({activeEvent.locationName})</span>
+              <span className="text-xs text-[#6b6b52] font-mono hidden lg:inline truncate">
+                ({activeEvent.locationName})
+              </span>
             )}
           </div>
-          <div className="text-[10px] font-mono shrink-0 text-[#8a8a70]">
-            Krok {activeEventId !== null ? events.findIndex(e => e.id === activeEventId) + 1 : 0} z {events.length}
+          <div className="hidden md:block text-xs font-mono shrink-0 text-[#6b6b52]">
+            Krok {activeEventIndex !== -1 ? activeEventIndex + 1 : 0} z {events.length}
           </div>
         </div>
 
-        {/* Custom Step Bullets and Segment Progress Line */}
-        <div className="relative pt-1">
-          {/* Background gray line */}
-          <div className="absolute top-[18px] left-3 right-3 h-1 bg-[#e5e5d1] rounded-full z-0"></div>
-          
-          {/* Glowing active progress line */}
-          <div 
-            className="absolute top-[18px] left-3 h-1 bg-[#a64d32] rounded-full z-0 transition-all duration-500 ease-out"
-            style={{ width: `calc(${progressPercent}% - 6px)` }}
-          ></div>
+        {/* Scrollable horizontal timeline points */}
+        <div
+          ref={scrollContainerRef}
+          className="w-full overflow-x-auto py-0.5 scrollbar-none"
+        >
+          <div
+            className={`relative flex items-center z-10 select-none ${
+              isOverflowScroll ? 'w-max min-w-full gap-2 px-1' : 'w-full justify-between px-1'
+            }`}
+          >
+            {/* Background track line */}
+            <div className="absolute top-1/2 -translate-y-1/2 left-3.5 right-3.5 h-1 bg-[#e5e5d1] rounded-full z-0 pointer-events-none" />
+            {/* Active progress line */}
+            <div
+              className="absolute top-1/2 -translate-y-1/2 left-3.5 h-1 bg-[#a64d32] rounded-full z-0 transition-all duration-500 ease-out pointer-events-none"
+              style={{ width: `calc((100% - 28px) * ${progressRatio})` }}
+            />
 
-          {/* Chronological points / bubbles */}
-          <div className="relative flex justify-between items-center z-10 select-none">
             {events.map((event, index) => {
               const isSelected = event.id === activeEventId;
               const isPassed = activeEventIndex !== -1 && index < activeEventIndex;
               
-              let bubbleBg = 'bg-white border-[#dcdcd0] text-[#8a8a70]';
+              let bubbleBg = 'bg-white border-[#dcdcd0] text-[#6b6b52]';
               if (isSelected) {
-                bubbleBg = 'bg-[#a64d32] border-[#a64d32] text-white scale-125 ring-2 ring-red-100';
+                bubbleBg = 'bg-[#a64d32] border-[#a64d32] text-white scale-110 ring-2 ring-[#a64d32]/25';
               } else if (isPassed) {
                 bubbleBg = 'bg-[#f2f0e9] border-[#e5e5d1] text-[#a64d32]';
               }
@@ -232,13 +292,19 @@ export default function TimelineControl({
               return (
                 <button
                   key={event.id}
+                  type="button"
+                  ref={(el) => {
+                    nodeRefs.current[event.id] = el;
+                  }}
                   onClick={() => {
                     setIsPlaying(false);
                     stopAllSpeechAndTransitions();
                     onSelectEvent(event.id);
                   }}
-                  className={`w-7 h-7 rounded-full border-2 flex items-center justify-center text-[10px] font-mono font-bold transition-all hover:scale-110 cursor-pointer ${bubbleBg}`}
+                  className={`relative z-10 w-6 h-6 md:w-7 md:h-7 shrink-0 rounded-full border-2 flex items-center justify-center text-xs font-mono font-bold transition-all hover:scale-110 cursor-pointer ${bubbleBg}`}
                   title={`${event.id}. ${event.name} (${event.locationName})`}
+                  aria-label={`Stacja ${event.id}: ${event.name}`}
+                  aria-current={isSelected ? 'step' : undefined}
                   id={`timeline-node-${event.id}`}
                 >
                   {event.id}
@@ -249,64 +315,120 @@ export default function TimelineControl({
         </div>
       </div>
 
-      {/* 3. Right side: Time Interval / Autoplay Speed Controls & Speech Sync */}
-      <div className="flex-none flex flex-wrap items-center gap-3">
-        {/* Toggle Speech Sync */}
-        <div className="flex items-center gap-2 px-3 py-1.5 bg-[#fcfbf7] hover:bg-[#f2f0e9]/50 rounded-lg border border-[#e5e5d1] shadow-2xs transition-colors">
-          <input
-            type="checkbox"
-            id="sync-speech-autoplay"
-            checked={isAutoplaySpeechSynced}
-            onChange={(e) => {
-              setIsAutoplaySpeechSynced(e.target.checked);
-              // Stop speech and rebuild on toggle to prevent unexpected feedback loops
-              stopAllSpeechAndTransitions();
-            }}
-            className="w-4 h-4 text-[#a64d32] border-[#e5e5d1] rounded focus:ring-[#a64d32] accent-[#a64d32] cursor-pointer"
-          />
-          <label 
-            htmlFor="sync-speech-autoplay" 
-            className="text-[10px] uppercase font-extrabold text-[#5a5a40] font-mono cursor-pointer select-none flex items-center gap-1.5"
-          >
-            {isPlayingSpeech ? (
-              <VolumeX className="w-3.5 h-3.5 text-[#a64d32] animate-pulse shrink-0" />
-            ) : (
-              <Volume2 className="w-3.5 h-3.5 text-[#5a5a40] shrink-0" />
-            )}
-            <span>Synchronizuj ze słuchaj</span>
-          </label>
-        </div>
-
-        {/* Speed selection */}
-        <div className={`flex items-center gap-2 p-2 rounded-lg border transition-all ${
-          isAutoplaySpeechSynced 
-            ? 'bg-[#f2f0e9]/60 border-[#e5e5d1]/50 opacity-60' 
-            : 'bg-parchment-200/50 border-[#e5e5d1]'
-        }`}>
-          <Timer className="w-3.5 h-3.5 text-[#5a5a40]" />
-          <span className="text-[10px] uppercase font-bold text-[#8a8a70] font-mono shrink-0">
-            {isAutoplaySpeechSynced ? "Czas:" : "Pauza:"}
-          </span>
-          {isAutoplaySpeechSynced ? (
-            <span className="text-xs font-bold text-[#a64d32] font-serif px-1">
-              Długość lektora
-            </span>
-          ) : (
-            <select
-              value={speedMs}
-              onChange={(e) => {
-                setSpeedMs(Number(e.target.value));
-              }}
-              className="bg-transparent border-none text-xs font-bold text-[#2a2a1e] focus:outline-none cursor-pointer p-0"
-              id="timeline-speed-select"
-            >
-              <option value="3000" className="bg-white text-[#2a2a1e]">Szybko (3s)</option>
-              <option value="4000" className="bg-white text-[#2a2a1e]">Standard (4s)</option>
-              <option value="6000" className="bg-white text-[#2a2a1e]">Wolno (6s)</option>
-              <option value="8000" className="bg-white text-[#2a2a1e]">Kontemplacja (8s)</option>
-            </select>
+      {/* 3. Right side: Popover menu ⚙ for Speed & Speech Sync */}
+      <div
+        ref={settingsMenuRef}
+        className="absolute top-1.5 right-3 md:static flex-none"
+      >
+        <button
+          type="button"
+          onClick={() => setIsSettingsOpen(prev => !prev)}
+          className={`relative w-8 h-8 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
+            isSettingsOpen
+              ? 'bg-[#5a5a40] text-white border-[#5a5a40]'
+              : 'bg-white text-[#5a5a40] border-parchment-350 hover:bg-parchment-100 hover:text-[#2a2a1e]'
+          }`}
+          aria-expanded={isSettingsOpen}
+          aria-controls="timeline-settings-popover"
+          aria-label="Ustawienia odtwarzania"
+          title="Ustawienia odtwarzania"
+          id="timeline-settings-toggle"
+        >
+          <Settings className="w-4 h-4" aria-hidden="true" />
+          {isAutoplaySpeechSynced && ttsAvailable && (
+            <span
+              className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#a64d32] border border-white"
+              aria-hidden="true"
+            />
           )}
-        </div>
+        </button>
+
+        {isSettingsOpen && (
+          <div
+            id="timeline-settings-popover"
+            role="region"
+            aria-label="Ustawienia odtwarzania"
+            className="absolute bottom-full right-0 mb-2 w-72 bg-[#fdfbf7] border border-[#e5e5d1] rounded-xl shadow-xl p-3 space-y-2.5 z-50"
+          >
+            <div className="text-xs font-bold font-mono uppercase tracking-wider text-[#5a5a40] border-b border-[#e5e5d1] pb-1.5">
+              Ustawienia odtwarzania
+            </div>
+
+            {/* Toggle Speech Sync */}
+            <div
+              className={`flex items-start gap-2 p-2 rounded-lg border transition-colors ${
+                ttsAvailable
+                  ? 'bg-white hover:bg-[#f2f0e9]/50 border-[#e5e5d1]'
+                  : 'bg-[#f2f0e9]/60 border-[#e5e5d1]/60 opacity-75'
+              }`}
+              title={!ttsAvailable ? 'Brak polskiego głosu na tym urządzeniu' : undefined}
+            >
+              <input
+                type="checkbox"
+                id="sync-speech-autoplay"
+                checked={ttsAvailable && isAutoplaySpeechSynced}
+                disabled={!ttsAvailable}
+                onChange={(e) => {
+                  if (!ttsAvailable) return;
+                  setIsAutoplaySpeechSynced(e.target.checked);
+                  stopAllSpeechAndTransitions();
+                }}
+                className="w-4 h-4 mt-0.5 text-[#a64d32] border-[#e5e5d1] rounded focus:ring-[#a64d32] accent-[#a64d32] cursor-pointer disabled:cursor-not-allowed"
+              />
+              <label
+                htmlFor="sync-speech-autoplay"
+                className={`text-xs font-semibold text-[#2a2a1e] font-sans select-none flex items-center gap-1.5 leading-snug ${
+                  ttsAvailable ? 'cursor-pointer' : 'cursor-not-allowed text-[#6b6b52]'
+                }`}
+              >
+                {isPlayingSpeech ? (
+                  <VolumeX className="w-4 h-4 text-[#a64d32] animate-pulse shrink-0" aria-hidden="true" />
+                ) : (
+                  <Volume2 className="w-4 h-4 text-[#5a5a40] shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  {ttsAvailable ? 'Czytaj automatycznie (lektor)' : 'Brak polskiego głosu na tym urządzeniu'}
+                </span>
+              </label>
+            </div>
+
+            {/* Speed selection */}
+            <div
+              className={`flex items-center justify-between gap-2 p-2 rounded-lg border transition-all ${
+                isAutoplaySpeechSynced
+                  ? 'bg-[#f2f0e9]/60 border-[#e5e5d1]/50 opacity-75'
+                  : 'bg-white border-[#e5e5d1]'
+              }`}
+            >
+              <label
+                htmlFor="timeline-speed-select"
+                className="flex items-center gap-1.5 text-xs font-bold text-[#6b6b52] font-mono shrink-0"
+              >
+                <Timer className="w-3.5 h-3.5 text-[#5a5a40]" aria-hidden="true" />
+                <span>{isAutoplaySpeechSynced ? 'Czas:' : 'Pauza:'}</span>
+              </label>
+              {isAutoplaySpeechSynced ? (
+                <span className="text-xs font-bold text-[#a64d32] font-serif">
+                  Długość lektora
+                </span>
+              ) : (
+                <select
+                  value={speedMs}
+                  onChange={(e) => {
+                    setSpeedMs(Number(e.target.value));
+                  }}
+                  className="bg-white border border-[#e5e5d1] rounded px-2 py-1 text-xs font-bold text-[#2a2a1e] focus:outline-none focus:ring-1 focus:ring-[#5a5a40] cursor-pointer"
+                  id="timeline-speed-select"
+                >
+                  <option value="3000" className="bg-white text-[#2a2a1e]">Szybko (3s)</option>
+                  <option value="4000" className="bg-white text-[#2a2a1e]">Standard (4s)</option>
+                  <option value="6000" className="bg-white text-[#2a2a1e]">Wolno (6s)</option>
+                  <option value="8000" className="bg-white text-[#2a2a1e]">Kontemplacja (8s)</option>
+                </select>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
     </div>

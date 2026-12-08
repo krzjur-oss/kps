@@ -156,7 +156,7 @@ export const peterJourneyJourney: Journey = {
       "lng": 12.4533,
       "period": "peter_rome",
       "periodLabel": "Etap Rzymski: Fundament i Męczeństwo",
-      "bibleRef": "1 Pt 5, 13; J 21, 18-19",
+      "bibleRef": "1 P 5, 13; J 21, 18-19",
       "desc": "Dotarcie do serca mocarstwa, rzymska posługa, uwięzienie i chwalebna śmierć męczeńska na krzyżu głową w dół pod Wzgórzem Watykańskim.",
       "fullDesc": "**Kontekst biblijno-historyczny:** Ostatni okres ziemskiego pielgrzymowania pierwszego biskupa Rzymu. Piotr przybywa do wiecznego miasta, zwanego w jego własnym liście potocznie 'Babilonem', głosząc wiarę i jednocząc stołeczną, prześladowaną gminę chrześcijan.\n\n* **Nekropolia Watykańska i Grób:** Podczas strasznych prześladowań za cesarza Nerona po pożarze Rzymu (ok. 64-67 r. po Chr.), Piotr zostaje uwięziony, a następnie uśmiercony w rzymskim Cyrku na Wzgórzu Watykańskim. Z głębokiej pokory prosi katów, by ukrzyżowali go głową w dół, czując się niegodnym umierać w identycznej pozycji jak jego Mistrz.\n* **Badania archeologiczne:** Prowadzone w XX wieku (z rozkazu papieża Piusa XII) wykopaliska archeologiczne głęboko pod ołtarzem głównym współczesnej Bazyliki św. Piotra ujawniły starożytny grobowiec ze słynnym czerwonym murem pokrytym greckimi napisami: *PETROS ENI* (Piotr tu jest) oraz kośćmi owiniętymi w purpurową tkaninę.\n\n**Czytanie (J 21, 18-19):** „«...gdy się zestarzejesz, wyciągniesz ręce swoje, a inny cię opasze i poprowadzi, dokąd nie chcesz». To powiedział, aby zaznaczyć, jaką śmiercią uwielbi Boga.”",
       "iconName": "Skull",

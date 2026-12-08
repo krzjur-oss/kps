@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "leaflet/dist/leaflet.css";
 @import "tailwindcss";
 
@@ -13,7 +12,7 @@
   --color-parchment-200: #f2f0e9;  /* header background / secondary lists */
   --color-parchment-300: #e5e5d1;  /* custom dividers & light borders */
   --color-parchment-350: #dcdcd0;  /* secondary borders */
-  --color-parchment-400: #8a8a70;  /* muted bronze/gray secondary text */
+  --color-parchment-400: #6b6b52;  /* accessible bronze/olive secondary text */
   --color-parchment-900: #2a2a1e;  /* deep charcoal-green for headers/primary */
   
   --color-natural-brand: #5a5a40;       /* Sage Green brand */

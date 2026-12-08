@@ -142,7 +142,7 @@ export const apostlesJourneysJourney: Journey = {
       "lng": 29.9167,
       "period": "afryka_rzym",
       "periodLabel": "Egipt, Afryka i Włochy",
-      "bibleRef": "1 Pt 5, 13; Dz 12, 12",
+      "bibleRef": "1 P 5, 13; Dz 12, 12",
       "desc": "Założenie starożytnego Kościoła w metropolii egipskiej i chrześcijański świt na kontynencie afrykańskim.",
       "fullDesc": "**Kontekst biblijno-historyczny:** Jan Marek, uczeń i tłumacz św. Piotra, autor najstarszej Ewangelii, odegrał kluczową rolę w chrystianizacji Afryki. Choć nie był w gronie Dwunastu, jego rola apostolska u boku św. Piotra i św. Pawła była nieoceniona. Tradycja jednoczy go z założeniem Patriarchatu w **Aleksandrii** około 43 r. po Chr.\n\n* **Wrota Afryki:** Aleksandria była drugim co do wielkości miastem Imperium Rzymskiego i tętniącym życiem centrum filozofii i nauki. Działalność Marka doprowadziła do nawrócenia wielu intelektualistów i dała impuls rozwojowi sformalizowanych studiów teologicznych (Szkoła Aleksandryjska). Poniósł śmierć męczeńską, będąc wleczonym końmi przez ulice miasta w 68 r. po Chr.\n\n**Czytanie (1 Pt 5, 13):** „Pozdrawia was współwybrany Kościół w Babilonie i Marek, mój syn.”",
       "iconName": "Book",
