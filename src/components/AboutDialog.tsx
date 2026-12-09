@@ -109,7 +109,7 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                 </div>
                 <h3 className="font-serif text-xl font-bold text-[#2a2a1e]">Interaktywny Przewodnik Geograficzny</h3>
                 <p className="text-sm leading-relaxed text-[#4a4a35] font-serif">
-                  Wizualny program <strong>„Krainy Pisma Świętego”</strong> to nowoczesne dzieło multimedialne, stworzone w celu wiernego odwzorowania historycznego, topograficznego i teologicznego wymiaru tekstów biblijnych. Odniesienia biblijne oparte są na <strong>Biblii Tysiąclecia (wyd. V)</strong>. Uwaga: oficjalny tekst liturgiczny podaje Lekcjonarz mszalny i może się nieznacznie różnić od tekstu Biblii Tysiąclecia.
+                  Wizualny program <strong>„Krainy Pisma Świętego”</strong> to nowoczesne dzieło multimedialne, stworzone w celu wiernego odwzorowania historycznego, topograficznego i teologicznego wymiaru tekstów biblijnych. Odniesienia oraz pełne teksty biblijne przy stacjach oparte są na <strong>Biblii Tysiąclecia (wyd. V)</strong>. Uwaga: oficjalny tekst liturgiczny podaje Lekcjonarz mszalny i może się nieznacznie różnić od tekstu Biblii Tysiąclecia.
                 </p>
                 <p className="text-sm leading-relaxed text-[#4a4a35]">
                   Aplikacja łączy zaawansowaną technologię kartograficzną z głęboką analizą egzegetyczną. Trasy takie jak wędrówka Abrahama z Haranu do Kanaanu, 40-letnia wędrówka Mojżesza przez Synaj oraz cudowne wydarzenia z Ewangelii są tu usystematyzowane chronologicznie i osadzone na rzeczywistych współrzędnych geograficznych.
@@ -121,7 +121,7 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   </h4>
                   <ul className="text-xs text-[#5a5a40] space-y-2 leading-relaxed">
                     <li>
-                      📖 <strong>Teksty Pisma Świętego:</strong> Odniesienia biblijne oparte są na <span className="text-[#a64d32] font-semibold">Biblii Tysiąclecia (wyd. V)</span>. Uwaga: oficjalny tekst liturgiczny podaje Lekcjonarz mszalny i może się nieznacznie różnić od tekstu Biblii Tysiąclecia.
+                      📖 <strong>Teksty Pisma Świętego:</strong> Odniesienia oraz pełne fragmenty biblijne oparte są na <span className="text-[#a64d32] font-semibold">Biblii Tysiąclecia (wyd. V)</span>. Uwaga: oficjalny tekst liturgiczny podaje Lekcjonarz mszalny i może się nieznacznie różnić od tekstu Biblii Tysiąclecia.
                     </li>
                     <li>
                       🛡 <strong>Informacje Teologiczno-Historyczne:</strong> Opracowane z użyciem narzędzi AI (m.in. <a href="https://www.magisterium.com/pl" target="_blank" rel="noopener noreferrer" className="text-[#a64d32] font-semibold underline hover:text-[#2a2a1e] transition-colors">Magisterium AI</a>); wymagają weryfikacji redakcyjnej.
@@ -145,13 +145,27 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                   Historia Wersji i Rozwoju
                 </div>
-                              <div className="space-y-4 mt-2">
-                  {/* Wersja 1.22.0 */}
+                <div className="space-y-4 mt-2">
+                  {/* Wersja 1.23.0 */}
                   <div className="relative pl-5 border-l-2 border-[#a64d32] space-y-1">
                     <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#a64d32]"></span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#a64d32]">Wersja 1.22.0 (Aktualna)</span>
+                      <span className="text-xs font-bold text-[#a64d32]">Wersja {__APP_VERSION__} (Aktualna)</span>
                       <span className="text-xs bg-parchment-200 px-1.5 py-0.5 rounded text-[#5a5a40] font-mono">Bieżąca</span>
+                    </div>
+                    <h4 className="text-xs font-bold text-[#2a2a1e]">Pełny Tekst Biblii Tysiąclecia (wyd. V) i Zgodność Cytatów</h4>
+                    <p className="text-xs text-[#5a5a40] leading-relaxed">
+                      • <strong>Pełny tekst biblijny przy każdej stacji:</strong> Dodano sekcję <em>Tekst biblijny (BT wyd. V)</em> dla wszystkich 216 stacji we wszystkich 23 trasach, z numeracją wersetów, opcją rozwijania i zwijania oraz niezależnym przyciskiem lektora (<em>Czytaj / Zatrzymaj</em>).<br/>
+                      • <strong>Pełna zgodność cytatów z Biblią Tysiąclecia (wyd. V):</strong> Zweryfikowano i uzgodniono dosłowne brzmienie wszystkich cytatów biblijnych w opisach stacji oraz pytań i wyjaśnień w miniquizach bezpośrednio z tekstem V wydania Biblii Tysiąclecia.<br/>
+                      • <strong>Optymalizacja, PWA i samouczek:</strong> Wydzielono trasy do dynamicznie ładowanych modułów, zaktualizowano przewodnik po aplikacji oraz dopracowano obsługę lektora i publikacji statycznej (PWA / GitHub Pages).
+                    </p>
+                  </div>
+
+                  {/* Wersja 1.22.0 */}
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.22.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Historia Królów Izraela i Judy (Stary Testament)</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">

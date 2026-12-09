@@ -51,7 +51,8 @@ export const exodusJourney: Journey = {
       "periodLabel": "I: Wyjście i Morze Czerwone",
       "bibleRef": "Lb 33, 3",
       "desc": "Izraelici rozpoczęli swoją podróż z miasta Rameses w krainie Goszen.",
-      "fullDesc": "„Izraelici wyruszyli z Rameses w pierwszym miesiącu, piętnastego dnia pierwszego miesiąca. Nazajutrz po Paschy wyszli Izraelici z podniesioną ręką na oczach wszystkich Egipcjan”. To początek wielkiej drogi ku wolności.",
+      "fullDesc": "„W pierwszym miesiącu wyruszyli z Ramses. Był to piętnasty dzień pierwszego miesiąca, nazajutrz po Święcie Paschy, gdy Izraelici wyszli swobodnie na oczach wszystkich Egipcjan”. To początek wielkiej drogi ku wolności.",
+      "biblicalText": "**3** W pierwszym miesiącu wyruszyli z Ramses. Był to piętnasty dzień pierwszego miesiąca, nazajutrz po Święcie Paschy, gdy Izraelici wyszli swobodnie na oczach wszystkich Egipcjan.",
       "iconName": "Flame",
       "chronologyOrder": 1
     },
@@ -65,7 +66,8 @@ export const exodusJourney: Journey = {
       "periodLabel": "I: Wyjście i Morze Czerwone",
       "bibleRef": "Lb 33, 5-6",
       "desc": "Pierwsze przystanki na skraju pustyni pod stałą osłoną Bożego obłoku.",
-      "fullDesc": "„Wyruszyli z Rameses i rozbili obóz w Sukkot. A po wyruszeniu z Sukkot rozbili obóz w Etam, które leży na skraju pustyni”. Pan szedł przed nimi w dzień jako słup obłoku, a w nocy jako słup ognia.",
+      "fullDesc": "„Ruszyli więc Izraelici z Ramses i rozbili obóz w Sukkot. Z Sukkot ruszyli dalej i rozbili obóz w Etam, które jest położone na skraju pustyni”. Pan szedł przed nimi w dzień jako słup obłoku, a w nocy jako słup ognia.",
+      "biblicalText": "**5** Ruszyli więc Izraelici z Ramses i rozbili obóz w Sukkot. **6** Z Sukkot ruszyli dalej i rozbili obóz w Etam, które jest położone na skraju pustyni.",
       "iconName": "Compass",
       "chronologyOrder": 2
     },
@@ -80,6 +82,7 @@ export const exodusJourney: Journey = {
       "bibleRef": "Wj 14, 21-22",
       "desc": "Cudowne rozdzielenie wód, przejście Izraelitów i klęska pościgu faraona.",
       "fullDesc": "„Mojżesz wyciągnął rękę nad morze, a Pan cofnął wody gwałtownym wiatrem wschodnim... i uczynił morze suchą ziemią. Wody się rozstąpiły, a Izraelici szli przez środek morza po suchej ziemi, mając mur z wód po prawej i po lewej stronie”. Wydarzenie to jest centralnym znakiem zbawczym Starego Testamentu.",
+      "biblicalText": "**21** Mojżesz wyciągnął rękę nad morze, a Pan cofnął wody gwałtownym wiatrem wschodnim, który wiał przez całą noc, i uczynił morze suchą ziemią. Wody się rozstąpiły, **22** a Izraelici szli przez środek morza po suchej ziemi, mając mur z wód po prawej i po lewej stronie.",
       "iconName": "Waves",
       "chronologyOrder": 3
     },
@@ -93,7 +96,8 @@ export const exodusJourney: Journey = {
       "periodLabel": "II & III: Pustynia i Przymierze",
       "bibleRef": "Wj 15, 23. 25",
       "desc": "Przemiana gorzkiej wody w słodką za pomocą wrzuconego drewna.",
-      "fullDesc": "„Przybyli potem do Mara i nie mogli pić wód z Mara, gdyż były gorzkie... Pan wskazał mu drewno; wrzucił je do wody, i wody stały się słodkie”. Pierwsza próba zaradzenia pragnieniu i zapowiedź Bożej opieki zdrowotnej nad wiernym ludem.",
+      "fullDesc": "„I przybyli potem do miejscowości Mara, a nie mogli pić wód w Mara, gdyż były gorzkie... Mojżesz wołał do Pana, a Pan wskazał mu drewno. Wrzucił on je do wody, i wody stały się słodkie”. Pierwsza próba zaradzenia pragnieniu i zapowiedź Bożej opieki zdrowotnej nad wiernym ludem.",
+      "biblicalText": "**23** I przybyli potem do miejscowości Mara, a nie mogli pić wód w Mara, gdyż były gorzkie; przeto nadano temu miejscu nazwę Mara. **25** Mojżesz wołał do Pana, a Pan wskazał mu drewno. Wrzucił on je do wody, i wody stały się słodkie. Tam Pan ustanowił dla niego prawa i rozporządzenia i tam go doświadczał.",
       "iconName": "Droplet",
       "chronologyOrder": 4
     },
@@ -107,7 +111,8 @@ export const exodusJourney: Journey = {
       "periodLabel": "II & III: Pustynia i Przymierze",
       "bibleRef": "Wj 15, 27",
       "desc": "Odpoczynek u oazy dwunastu źródeł i siedemdziesięciu palm.",
-      "fullDesc": "„Potem przybyli do Elim, gdzie było dwanaście źródeł wody i siedemdziesiąt palm. I tam rozbili obóz nad wodą”. Oaza ta symbolizuje pełnię i upragnione wytchnienie w trudach wędrówki pustynnej.",
+      "fullDesc": "„Potem przybyli do Elim, gdzie było dwanaście źródeł i siedemdziesiąt palm. Tutaj to rozbili namioty nad wodą”. Oaza ta symbolizuje pełnię i upragnione wytchnienie w trudach wędrówki pustynnej.",
+      "biblicalText": "**27** Potem przybyli do Elim, gdzie było dwanaście źródeł i siedemdziesiąt palm. Tutaj to rozbili namioty nad wodą.",
       "iconName": "Home",
       "chronologyOrder": 5
     },
@@ -121,7 +126,8 @@ export const exodusJourney: Journey = {
       "periodLabel": "II & III: Pustynia i Przymierze",
       "bibleRef": "Wj 16, 1",
       "desc": "Rozpoczęcie karmienia ludu chlebem z nieba – manną oraz wieczornym stadem przepiórek.",
-      "fullDesc": "„Wyruszyli z Elim i przybyło całe zgromadzenie Izraelitów na pustynię Sin, która leży między Elim a Synajem”. Gdy lud szemrał z głodu, Bóg zesłał mannę: „Oto ześlę wam chleb z nieba, jak deszcz”. Manna stanowiła pokarm Izraelitów przez 40 lat.",
+      "fullDesc": "„Następnie wyruszyli z Elim. Przybyło zaś całe zgromadzenie Izraelitów na pustynię Sin, położoną między Elim a Synajem”. Gdy lud szemrał z głodu, Bóg zesłał mannę: „Oto ześlę wam chleb z nieba, jak deszcz”. Manna stanowiła pokarm Izraelitów przez 40 lat.",
+      "biblicalText": "**1** Następnie wyruszyli z Elim. Przybyło zaś całe zgromadzenie Izraelitów na pustynię Sin, położoną między Elim a Synajem, piętnastego dnia drugiego miesiąca od ich wyjścia z ziemi egipskiej.",
       "iconName": "Gift",
       "chronologyOrder": 6
     },
@@ -135,7 +141,8 @@ export const exodusJourney: Journey = {
       "periodLabel": "II & III: Pustynia i Przymierze",
       "bibleRef": "Wj 17, 1",
       "desc": "Wyprowadzenie wody ze skały Horeb i zwycięskie odparcie Amalekitów dzięki modlitwie Mojżesza.",
-      "fullDesc": "„Całe zgromadzenie Izraelitów rozbiło obóz w Refidim, gdzie lud nie miał wody do picia”. Mojżesz uderzył laską w skałę i wypłynęła woda. Tam też Jozue pokonał Amalekitów, podczas gdy Mojżesz trzymał ręce wzniesione w modlitwie ku niebu.",
+      "fullDesc": "„Całe zgromadzenie Izraelitów wyruszyło na rozkaz Pana z pustyni Sin, aby przebywać kolejne etapy. Potem rozbili obóz w Refidim, gdzie lud nie miał wody do picia”. Mojżesz uderzył laską w skałę i wypłynęła woda. Tam też Jozue pokonał Amalekitów, podczas gdy Mojżesz trzymał ręce wzniesione w modlitwie ku niebu.",
+      "biblicalText": "**1** Całe zgromadzenie Izraelitów wyruszyło na rozkaz Pana z pustyni Sin, aby przebywać kolejne etapy. Potem rozbili obóz w Refidim, gdzie lud nie miał wody do picia.",
       "iconName": "Sword",
       "chronologyOrder": 7
     },
@@ -149,7 +156,8 @@ export const exodusJourney: Journey = {
       "periodLabel": "II & III: Pustynia i Przymierze",
       "bibleRef": "Wj 19, 1-2; Wj 34, 1",
       "desc": "Nadanie Dziesięciu Przykazań (Dekalogu), zawarcie Przymierza oraz budowa Namiotu Spotkania.",
-      "fullDesc": "„Przybyli oni na pustynię Synaj... Izrael rozbił tam obóz naprzeciw góry”. Bóg zstąpił w ogniu i obłoku. Przekazał Mojżeszowi Tablice Przymierza. Pomimo odstępstwa ludu (złoty cielak), przymierze zostaje odnowione, a tablice wyryte na nowo jako wieczna norma życia Bożego.",
+      "fullDesc": "„...przybyli na pustynię Synaj... Izrael obozował tam naprzeciw góry”. Bóg zstąpił w ogniu i obłoku. Przekazał Mojżeszowi Tablice Przymierza. Pomimo odstępstwa ludu (złoty cielak), przymierze zostaje odnowione, a tablice wyryte na nowo jako wieczna norma życia Bożego.",
+      "biblicalText": "**Wj 19, 1-2**\n**1** Było to w trzecim miesiącu od wyjścia Izraelitów z Egiptu; w tym dniu przybyli na pustynię Synaj. **2** Wyruszyli z Refidim, a po przybyciu na pustynię Synaj rozbili obóz na pustyni. Izrael obozował tam naprzeciw góry.\n\n**Wj 34, 1**\n**1** Pan rzekł do Mojżesza: Wyciosaj sobie dwie tablice z kamienia, jak pierwsze, a na tych tablicach wypiszę znów słowa, jakie były na pierwszych tablicach, które potłukłeś.",
       "iconName": "BookOpenCheck",
       "chronologyOrder": 8
     },
@@ -161,9 +169,10 @@ export const exodusJourney: Journey = {
       "lng": 34.418,
       "period": "exodus3",
       "periodLabel": "IV & V: Kadesz i Step Moabu",
-      "bibleRef": "Lb 12, 16; Pwt 29, 4",
+      "bibleRef": "Lb 12, 16; Pwt 29, 5",
       "desc": "Wysłanie dwunastu zwiadowców, bunt ludu i skazanie na 40-letnie błądzenie po pustyni.",
-      "fullDesc": "„Wyruszyli z Hazerot i rozbili obóz na pustyni Paran (Kadesz)”. Z powodu strachu przed mieszkańcami Kanaanu i braku wiary, lud zapragnął wrócić do Egiptu. Karą było błądzenie po pustyni przez 40 lat, aż wymrze niewierne pokolenie. Jednak we wszystkim Bóg podtrzymywał ich: „nie poniszczyły się na was wasze szaty”.",
+      "fullDesc": "„Następnie lud wyruszył z Chaserot i rozbił obóz na pustyni Paran”. Z powodu strachu przed mieszkańcami Kanaanu i braku wiary, lud zapragnął wrócić do Egiptu. Karą było błądzenie po pustyni przez 40 lat, aż wymrze niewierne pokolenie. Jednak we wszystkim Bóg podtrzymywał ich: „a nie podarły się na was szaty”.",
+      "biblicalText": "**Lb 12, 16**\n**16** Następnie lud wyruszył z Chaserot i rozbił obóz na pustyni Paran.\n\n**Pwt 29, 5**\n**5** Prowadziłem was przez czterdzieści lat po pustyni, a nie podarły się na was szaty ani obuwie na waszych nogach.",
       "iconName": "Footprints",
       "chronologyOrder": 9
     },
@@ -178,6 +187,7 @@ export const exodusJourney: Journey = {
       "bibleRef": "Lb 33, 37",
       "desc": "Odejście pierwszego arcykapłana Aarona na granicy ziemi Edom.",
       "fullDesc": "„Wyruszyli z Kadesz i rozbili obóz na górze Hor, na granicy ziemi Edom”. Tam, na rozkaz Pana, na szczycie góry Aaron przekazał szaty kapłańskie swemu synowi Eleazarowi i umarł, a lud opłakiwał go przez trzydzieści dni.",
+      "biblicalText": "**37** Wyruszyli z Kadesz i rozbili obóz na górze Hor, na granicy ziemi Edomu.",
       "iconName": "UserMinus",
       "chronologyOrder": 10
     },
@@ -192,6 +202,7 @@ export const exodusJourney: Journey = {
       "bibleRef": "Lb 33, 48",
       "desc": "Ostatni obóz nowego pokolenia nad Jordanem i pożegnanie Mojżesza przed wejściem do Ziemi Obiecanej.",
       "fullDesc": "„Wyruszyli z gór Abarim i rozbili obóz na stepach Moabu nad Jordanem, naprzeciw Jerycha”. W tym miejscu Mojżesz ogłosił całe Powtórzone Prawo, przekazał przywództwo Jozuemu, ujrzał Kanaan ze szczytu góry Nebo i odszedł do Pana.",
+      "biblicalText": "**48** Wyruszyli z gór Abarim i rozbili obóz na stepach Moabu nad Jordanem, naprzeciw Jerycha.",
       "iconName": "Compass",
       "chronologyOrder": 11
     }

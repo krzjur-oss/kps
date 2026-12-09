@@ -71,14 +71,14 @@ export default function TutorialDialog({ onClose }: TutorialDialogProps) {
     },
     {
       title: "Krok 3: Analiza i Słowo Boże",
-      subtitle: "Komentarze historyczne i tło archeologiczne",
-      description: "Dla każdej wybranej stacji otrzymujesz streszczenie wydarzenia, odniesienie biblijne oraz kontekst biblijno-historyczny opracowany z użyciem narzędzi AI (m.in. Magisterium AI), wymagający weryfikacji redakcyjnej.",
+      subtitle: "Pełny tekst biblijny, komentarze historyczne i archeologia",
+      description: "Dla każdej wybranej stacji otrzymujesz streszczenie wydarzenia, pełen tekst biblijny z V wydania Biblii Tysiąclecia oraz kontekst biblijno-historyczny opracowany z użyciem narzędzi AI (m.in. Magisterium AI), wymagający weryfikacji redakcyjnej.",
       icon: BookOpen,
       color: "text-[#a64d32] bg-[#fcfbf7] border-[#e5e5d1]",
       bulletPoints: [
-        "Streszczenia i odniesienia biblijne oparte na V wydaniu Biblii Tysiąclecia.",
-        "Tło archeologiczne wskazujące na konkretne wykopaliska (np. dom św. Piotra).",
-        "Przegląd współczesnych państw, na obszarze których leżą dzisiejsze stacje biblijne."
+        "Pełen tekst biblijny (BT wyd. V) w sekcji „Tekst biblijny” z możliwością rozwinięcia i odsłuchania przez lektora.",
+        "Streszczenia, cytaty i odniesienia oparte na V wydaniu Biblii Tysiąclecia.",
+        "Tło archeologiczne wskazujące na konkretne wykopaliska (np. dom św. Piotra) oraz przegląd współczesnych państw."
       ]
     },
     {

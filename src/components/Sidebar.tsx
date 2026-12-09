@@ -13,6 +13,7 @@ import {
   BookOpenCheck,
   Feather,
   ChevronDown,
+  ChevronUp,
   Compass,
   Play,
   Square,
@@ -34,8 +35,9 @@ interface SidebarProps {
   activeJourney: Journey;
   onChangeJourney: (journeyId: string) => void;
   isPlayingSpeech: boolean;
+  speechSource: 'summary' | 'biblicalText' | null;
   ttsAvailable: boolean;
-  handleToggleSpeech: (text: string) => void;
+  handleToggleSpeech: (text: string, source?: 'summary' | 'biblicalText') => void;
   onOpenTutorial: () => void;
 }
 
@@ -92,11 +94,13 @@ export default function Sidebar({
   activeJourney,
   onChangeJourney,
   isPlayingSpeech,
+  speechSource,
   ttsAvailable,
   handleToggleSpeech,
   onOpenTutorial
 }: SidebarProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [isBibleTextExpanded, setIsBibleTextExpanded] = useState(false);
   const quizSectionRef = useRef<HTMLDivElement>(null);
 
   const journeyCountries: Record<string, string[]> = {
@@ -184,6 +188,10 @@ export default function Sidebar({
     setQuizScore(0);
   }, [activeJourney.id]);
 
+  useEffect(() => {
+    setIsBibleTextExpanded(false);
+  }, [activeJourney.id, activeEventId]);
+
   const totalDistance = useMemo(() => {
     return calculateTotalDistance(events);
   }, [events]);
@@ -195,6 +203,9 @@ export default function Sidebar({
   const activeEvent = useMemo(() => {
     return events.find(e => e.id === activeEventId) || null;
   }, [events, activeEventId]);
+
+  const isSummaryPlaying = isPlayingSpeech && speechSource === 'summary';
+  const isBiblicalTextPlaying = isPlayingSpeech && speechSource === 'biblicalText';
 
   const handlePrevEvent = () => {
     if (activeEventId === null) return;
@@ -418,31 +429,31 @@ export default function Sidebar({
                     <span>Streszczenie</span>
                   </div>
                   <button
-                    onClick={() => handleToggleSpeech(`${activeEvent.name}. ${activeEvent.desc}. Kontekst: ${activeEvent.fullDesc}`)}
+                    onClick={() => handleToggleSpeech(`${activeEvent.name}. ${activeEvent.desc}. Kontekst: ${activeEvent.fullDesc}`, 'summary')}
                     disabled={!ttsAvailable}
-                    className={`flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold font-mono border transition-all ${
+                    className={`flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold font-mono border transition-all whitespace-nowrap shrink-0 ${
                       !ttsAvailable
                         ? 'bg-[#f2f0e9] text-[#6b6b52] border-[#e5e5d1] opacity-75 cursor-not-allowed'
-                        : isPlayingSpeech 
-                        ? 'bg-[#a64d32] text-white border-transparent hover:bg-[#8e381f] cursor-pointer' 
+                        : isSummaryPlaying
+                        ? 'bg-[#a64d32] text-white border-transparent hover:bg-[#8e381f] cursor-pointer'
                         : 'bg-white text-[#5a5a40] border-[#e5e5d1] hover:bg-[#f2f0e9]/50 cursor-pointer'
                     }`}
                     title={
                       !ttsAvailable
                         ? "Brak polskiego głosu na tym urządzeniu"
-                        : isPlayingSpeech
+                        : isSummaryPlaying
                         ? "Zatrzymaj lektora"
                         : "Odtwórz lektora"
                     }
                     aria-label={
                       !ttsAvailable
                         ? "Brak polskiego głosu na tym urządzeniu"
-                        : isPlayingSpeech
+                        : isSummaryPlaying
                         ? "Zatrzymaj lektora"
                         : "Odtwórz lektora"
                     }
                   >
-                    {isPlayingSpeech ? (
+                    {isSummaryPlaying ? (
                       <>
                         <Square className="w-3 h-3 fill-current" aria-hidden="true" />
                         <span>Zatrzymaj</span>
@@ -489,6 +500,103 @@ export default function Sidebar({
                   </Markdown>
                 </div>
               </div>
+
+              {/* Full Biblical Passage (BT wyd. V) */}
+              {activeEvent.biblicalText && (
+                <div className="border border-[#e5e5d1] bg-[#fcfbf7] rounded-lg p-3 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h4 className="text-xs font-bold text-[#5a5a40] uppercase tracking-wider font-mono">
+                        Tekst biblijny (BT wyd. V)
+                      </h4>
+                      <div className="text-xs font-mono text-[#6b6b52] mt-0.5 break-words">
+                        {activeEvent.bibleRef}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleToggleSpeech(
+                            activeEvent.biblicalText.replace(/\*\*\d+[a-z]?\*\*\s*/g, ''),
+                            'biblicalText'
+                          )
+                        }
+                        disabled={!ttsAvailable}
+                        className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold font-mono border transition-all whitespace-nowrap shrink-0 ${
+                          !ttsAvailable
+                            ? 'bg-[#f2f0e9] text-[#6b6b52] border-[#e5e5d1] opacity-75 cursor-not-allowed'
+                            : isBiblicalTextPlaying
+                            ? 'bg-[#a64d32] text-white border-transparent hover:bg-[#8e381f] cursor-pointer'
+                            : 'bg-white text-[#5a5a40] border-[#e5e5d1] hover:bg-[#f2f0e9]/50 cursor-pointer'
+                        }`}
+                        title={
+                          !ttsAvailable
+                            ? "Brak polskiego głosu na tym urządzeniu"
+                            : isBiblicalTextPlaying
+                            ? "Zatrzymaj czytanie tekstu biblijnego"
+                            : "Czytaj tekst biblijny"
+                        }
+                        aria-label={
+                          !ttsAvailable
+                            ? "Brak polskiego głosu na tym urządzeniu"
+                            : isBiblicalTextPlaying
+                            ? "Zatrzymaj czytanie tekstu biblijnego"
+                            : "Czytaj tekst biblijny"
+                        }
+                      >
+                        {isBiblicalTextPlaying ? (
+                          <>
+                            <Square className="w-3 h-3 fill-current" aria-hidden="true" />
+                            <span>Zatrzymaj</span>
+                          </>
+                        ) : (
+                          <>
+                            <Play className="w-3 h-3 fill-current" aria-hidden="true" />
+                            <span>Czytaj</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsBibleTextExpanded(prev => !prev)}
+                        aria-expanded={isBibleTextExpanded}
+                        aria-controls="sidebar-biblical-text-body"
+                        id="sidebar-biblical-text-toggle"
+                        className="flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold font-mono border border-[#e5e5d1] bg-white text-[#5a5a40] hover:bg-[#f2f0e9]/50 transition-all cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        <span>{isBibleTextExpanded ? 'Zwiń' : 'Rozwiń'}</span>
+                        {isBibleTextExpanded ? (
+                          <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                        ) : (
+                          <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                  <div
+                    id="sidebar-biblical-text-body"
+                    className={`border-t border-[#e5e5d1]/70 pt-2 text-xs text-[#2a2a1e] font-serif leading-relaxed ${
+                      isBibleTextExpanded ? '' : 'max-h-56 overflow-y-auto pr-1'
+                    }`}
+                  >
+                    <Markdown
+                      skipHtml
+                      disallowedElements={['img', 'iframe', 'script', 'a']}
+                      components={{
+                        strong: ({ node, ...props }) => (
+                          <strong className="font-semibold text-[#a64d32] tabular-nums" {...props} />
+                        ),
+                        p: ({ node, ...props }) => (
+                          <p className="mb-2 last:mb-0 text-justify" {...props} />
+                        ),
+                      }}
+                    >
+                      {activeEvent.biblicalText}
+                    </Markdown>
+                  </div>
+                </div>
+              )}
 
               {/* Quick link to journey miniquiz if available */}
               {currentQuizQuestions.length > 0 && (

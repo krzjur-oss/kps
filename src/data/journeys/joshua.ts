@@ -60,7 +60,8 @@ export const joshuaJourney: Journey = {
       "periodLabel": "I: Terytoria Zajordania",
       "bibleRef": "Joz 13, 1",
       "desc": "Bóg nakazuje starzejącemu się Jozuemu rozdzielić jeszcze niezdobyte krainy.",
-      "fullDesc": "„Jozue zestarzał się i był w podeszłym wieku. Wtedy Pan rzekł do niego: «Zestarzałeś się i jesteś w podeszłym wieku, a pozostaje jeszcze bardzo wielka część kraju do zdobycia»” (Joz 13, 1). Bóg wskazuje Jozuemu obszary jeszcze niezdobyte i nakazuje ich rozdzielenie.",
+      "fullDesc": "„Gdy Jozue zestarzał się i był w podeszłym wieku, rzekł Pan do niego: «Jesteś stary, w podeszłym wieku, a pozostał jeszcze znaczny kraj do zdobycia»” (Joz 13, 1). Bóg wskazuje Jozuemu obszary jeszcze niezdobyte i nakazuje ich rozdzielenie.",
+      "biblicalText": "**1** Gdy Jozue zestarzał się i był w podeszłym wieku, rzekł Pan do niego: Jesteś stary, w podeszłym wieku, a pozostał jeszcze znaczny kraj do zdobycia.",
       "iconName": "Compass",
       "chronologyOrder": 1
     },
@@ -74,7 +75,8 @@ export const joshuaJourney: Journey = {
       "periodLabel": "I: Terytoria Zajordania",
       "bibleRef": "Joz 13, 15-16",
       "desc": "Mojżesz przydziela pokoleniu Rubena ziemie od brzegu potoku Arnon po Medebę.",
-      "fullDesc": "„Mojżesz dał pokoleniu synów Rubena dział według ich rodów. Obszar ich rozciągał się od Aroeru, położonego na brzegu potoku Arnon, i od miasta leżącego w środku doliny, poprzez całą równinę aż do Medeby” (Joz 13, 15-16).",
+      "fullDesc": "„Mojżesz dał pokoleniu potomków Rubena część odpowiednio do ich rodów. Otrzymali więc ziemię od Aroeru na brzegu doliny potoku Arnon i od miasta, które jest w środku doliny, i cały płaskowyż aż do Medeby” (Joz 13, 15-16).",
+      "biblicalText": "**15** Mojżesz dał pokoleniu potomków Rubena część odpowiednio do ich rodów. **16** Otrzymali więc ziemię od Aroeru na brzegu doliny potoku Arnon i od miasta, które jest w środku doliny, i cały płaskowyż aż do Medeby,",
       "iconName": "Map",
       "chronologyOrder": 2
     },
@@ -88,7 +90,8 @@ export const joshuaJourney: Journey = {
       "periodLabel": "I: Terytoria Zajordania",
       "bibleRef": "Joz 13, 24-25",
       "desc": "Przydział ziem na wschodnim brzegu Jordanu z miastami Gileadu.",
-      "fullDesc": "„Pokoleniu Gada [...] Mojżesz dał dział według ich rodów. Obszar ich stanowił Jazer i wszystkie miasta Gileadu, i połowa kraju Ammonitów aż do Aroeru, który leży naprzeciw Rabba” (Joz 13, 24-25). Druga połowa pokolenia Manassesa otrzymała terytorium Baszanu aż do Góry Hermon.",
+      "fullDesc": "„Mojżesz dał jedną część pokoleniu potomków Gada, odpowiednio do ich rodów. Otrzymali w dziedzictwie: Jazer i wszystkie miasta Gileadu, połowę kraju synów Ammona aż do Aroeru, leżącego naprzeciw Rabby” (Joz 13, 24-25). Druga połowa pokolenia Manassesa otrzymała terytorium Baszanu aż do Góry Hermon.",
+      "biblicalText": "**24** Mojżesz dał jedną część pokoleniu potomków Gada, odpowiednio do ich rodów. **25** Otrzymali w dziedzictwie: Jazer i wszystkie miasta Gileadu, połowę kraju synów Ammona aż do Aroeru, leżącego naprzeciw Rabby,",
       "iconName": "Shield",
       "chronologyOrder": 3
     },
@@ -102,7 +105,8 @@ export const joshuaJourney: Journey = {
       "periodLabel": "II: Zachodni Kanaan",
       "bibleRef": "Joz 14, 13-14",
       "desc": "Dzielny zwiadowca Kaleb otrzymuje w nagrodę za swoją bezgraniczną wierność miasto Hebron.",
-      "fullDesc": "„Wtedy Jozue pobłogosławił Kaleba, syna Jefunnego, i dał mu w dziedzictwo Hebron. Dlatego Hebron należy jako dziedzictwo do Kaleba [...] aż do dnia dzisiejszego, ponieważ zachował on pełną wierność Panu, Bogu Izraela” (Joz 14, 13-14). Hebron staje się potężnym bastionem lojalności wobec przymierza.",
+      "fullDesc": "„Jozue pobłogosławił Kaleba, syna Jefunnego, i dał mu w dziedzictwo Hebron. Dlatego należy Hebron jako dziedzictwo do Kaleba [...] aż do dnia dzisiejszego, bo poszedł on całkowicie za Panem, Bogiem Izraela” (Joz 14, 13-14). Hebron staje się potężnym bastionem lojalności wobec przymierza.",
+      "biblicalText": "**13** Jozue pobłogosławił Kaleba, syna Jefunnego, i dał mu w dziedzictwo Hebron. **14** Dlatego należy Hebron jako dziedzictwo do Kaleba, syna Jefunnego, Kenizzyty, aż do dnia dzisiejszego, bo poszedł on całkowicie za Panem, Bogiem Izraela.",
       "iconName": "Award",
       "chronologyOrder": 4
     },
@@ -116,7 +120,8 @@ export const joshuaJourney: Journey = {
       "periodLabel": "II: Zachodni Kanaan",
       "bibleRef": "Joz 15, 1-2",
       "desc": "Zarysowanie wielkiego terytorium Judy stykającego się z granicami Edomu i pustynią Sin.",
-      "fullDesc": "„Dział pokolenia synów Judy według ich rodów rozciągał się ku granicy Edomu, ku pustyni Sin na południu, na samym krańcu południowym. Granica ich południowa zaczynała się od krańca Morza Słonego, od zatoki zwróconej ku południowi” (Joz 15, 1-2).",
+      "fullDesc": "„Pokolenie potomków Judy otrzymało losem swój dział według rodów ku granicy Edomu od pustyni Sin w stronę południa, aż do najdalszych krańców południowych. Ich granica południowa biegła od południowego krańca Morza Słonego, od wybrzeża zatoki południowej” (Joz 15, 1-2).",
+      "biblicalText": "**1** Pokolenie potomków Judy otrzymało losem swój dział według rodów ku granicy Edomu od pustyni Sin w stronę południa, aż do najdalszych krańców południowych. **2** Ich granica południowa biegła od południowego krańca Morza Słonego, od wybrzeża zatoki południowej",
       "iconName": "Compass",
       "chronologyOrder": 5
     },
@@ -130,7 +135,8 @@ export const joshuaJourney: Journey = {
       "periodLabel": "II: Zachodni Kanaan",
       "bibleRef": "Joz 15, 8",
       "desc": "Granica przechodzi przez Dolinę Hinnom tuż obok Jebusytów (późniejszej Jerozolimy).",
-      "fullDesc": "„Granica ta wznosiła się ku dolinie syna Hinnoma, po południowej stronie zbocza Jebusytów, to jest Jerozolimy, i wznosiła się aż do szczytu góry, która leży naprzeciw doliny Hinnom po stronie zachodniej, na północnym krańcu doliny Refaim” (Joz 15, 8). Ta dolina później odegra wielką rolę historyczną i symboliczną.",
+      "fullDesc": "„Następnie granica wznosiła się doliną Ben-Hinnom na południe od grzbietu gór Jebusytów, to jest Jerozolimy, wchodziła na szczyt góry leżącej naprzeciw doliny Hinnom od zachodu i na krańcu północnym doliny Refaim” (Joz 15, 8). Ta dolina później odegra wielką rolę historyczną i symboliczną.",
+      "biblicalText": "**8** Następnie granica wznosiła się doliną Ben-Hinnom na południe od grzbietu gór Jebusytów, to jest Jerozolimy, wchodziła na szczyt góry leżącej naprzeciw doliny Hinnom od zachodu i na krańcu północnym doliny Refaim.",
       "iconName": "Footprints",
       "chronologyOrder": 6
     },
@@ -144,7 +150,8 @@ export const joshuaJourney: Journey = {
       "periodLabel": "II: Zachodni Kanaan",
       "bibleRef": "Joz 16, 1",
       "desc": "Potężni potomkowie Józefa pod przywództwem Efraima przejmują terytoria od Jordanu do morza.",
-      "fullDesc": "„Dla synów Józefa wypadł los od Jordanu koło Jerycha, na wschód od wód Jerycha, ku pustyni, która od Jerycha ciągnie się przez góry do Betel” (Joz 16, 1). Efraim zajmuje bogaty, centralny korytarz wyżynny Kanaanu.",
+      "fullDesc": "„Dział potomków Józefa po stronie wschodniej rozciągał się od Jordanu naprzeciw Jerycha; przez pustynię od Jerycha granica wznosiła się ku wzgórzom do Betel” (Joz 16, 1). Efraim zajmuje bogaty, centralny korytarz wyżynny Kanaanu.",
+      "biblicalText": "**1** Dział potomków Józefa po stronie wschodniej rozciągał się od Jordanu naprzeciw Jerycha; przez pustynię od Jerycha granica wznosiła się ku wzgórzom do Betel;",
       "iconName": "Home",
       "chronologyOrder": 7
     },
@@ -158,7 +165,8 @@ export const joshuaJourney: Journey = {
       "periodLabel": "II: Zachodni Kanaan",
       "bibleRef": "Joz 17, 7",
       "desc": "Manasses bierze we władanie północny-centralny Kanaan wokół Sychem i żyznych dolin.",
-      "fullDesc": "„Obszar Manassesa rozciągał się od Aseru ku Mikmetat, leżącemu naprzeciw Sychem, i granica szła na prawo ku En-Tappuach” (Joz 17, 7). Otrzymali oni również przydziały miast w terytoriach innych pokoleń, w tym strategiczne Megiddo i Bet-Szean.",
+      "fullDesc": "„Granica Manassesa ciągnęła się od strony Asera do Mikmetat, położonego na wschód od Sychem, i szła na prawo ku Jeszib przy źródle Tappuach” (Joz 17, 7). Otrzymali oni również przydziały miast w terytoriach innych pokoleń, w tym strategiczne Megiddo i Bet-Szean.",
+      "biblicalText": "**7** Granica Manassesa ciągnęła się od strony Asera do Mikmetat, położonego na wschód od Sychem, i szła na prawo ku Jeszib przy źródle Tappuach.",
       "iconName": "Activity",
       "chronologyOrder": 8
     },
@@ -172,7 +180,8 @@ export const joshuaJourney: Journey = {
       "periodLabel": "III: Losowanie w Szilo",
       "bibleRef": "Joz 18, 1",
       "desc": "Lokalizacja Namiotu Spotkania w Szilo. Stąd wysłani wysłannicy dokonują pomiarów reszty ziem.",
-      "fullDesc": "„Całe zgromadzenie synów Izraela zebrało się w Szilo i tam ustawili Namiot Spotkania. Kraj był im już poddany” (Joz 18, 1). Tam rzucano losy przed obliczem Pana dla pozostałych siedmiu pokoleń.",
+      "fullDesc": "„Cała społeczność Izraelitów zgromadziła się w Szilo i wzniesiono tam Namiot Spotkania. Kraj cały już był im poddany” (Joz 18, 1). Tam rzucano losy przed obliczem Pana dla pozostałych siedmiu pokoleń.",
+      "biblicalText": "**1** Cała społeczność Izraelitów zgromadziła się w Szilo i wzniesiono tam Namiot Spotkania. Kraj cały już był im poddany.",
       "iconName": "Flame",
       "chronologyOrder": 9
     },
@@ -186,7 +195,8 @@ export const joshuaJourney: Journey = {
       "periodLabel": "III: Losowanie w Szilo",
       "bibleRef": "Joz 18, 11; Joz 19, 1",
       "desc": "Beniamin otrzymuje ziemie między Judą a Efraimem, a Symeon enklawy wewnątrz Judy.",
-      "fullDesc": "„Padł los na pokolenie synów Beniamina według ich rodów, a obszar ich działu wypadł między synami Judy i synami Józefa” (Joz 18, 11). Symeon zaś otrzymał dział, a jego dziedzictwo leżało w środku dziedzictwa synów Judy (Joz 19, 1), ponieważ dział Judy był zbyt wielki dla nich samych.",
+      "fullDesc": "„I padł los na pokolenie Beniamina według ich rodów; okazało się, że dział ich wypadł między działem potomków Judy i potomków Józefa” (Joz 18, 11). Symeon zaś otrzymał dział, a dziedzictwo ich znajdowało się pośród dziedzictwa potomków Judy (Joz 19, 1), ponieważ dział Judy był zbyt wielki dla nich samych.",
+      "biblicalText": "**Joz 18, 11**\n**11** I padł los na pokolenie Beniamina według ich rodów; okazało się, że dział ich wypadł między działem potomków Judy i potomków Józefa.\n\n**Joz 19, 1**\n**1** Drugi los przypadł w udziale Symeonowi – pokoleniu potomków Symeona – według ich rodów, a dział ich znajdował się pośród dziedzictwa potomków Judy.",
       "iconName": "Sparkles",
       "chronologyOrder": 10
     },
@@ -200,7 +210,8 @@ export const joshuaJourney: Journey = {
       "periodLabel": "III: Losowanie w Szilo",
       "bibleRef": "Joz 19, 32-33",
       "desc": "Zabulon, Issachar, Aser, Neftali i Dan rozpraszają się w żyznej i pagórkowatej północy.",
-      "fullDesc": "„Szósty los padł na synów Neftalego [...] Granica ich szła od Chelef i od dębu w Saanannim do Adami-Nekeb i Jabneel aż do Lakkum i kończyła się nad Jordanem” (Joz 19, 32-33). Choć ziemie te (późniejsza Galilea) były piękne, wymagały cierpliwości, mężnego trudu oraz wiary.",
+      "fullDesc": "„Potomkom Neftalego przypadł w udziale los szósty [...] Granica ich biegła z Chelef i od Dębu w Saananim do Adami-Hannekeb i Jabneel aż do Lakkum i dochodziła do Jordanu” (Joz 19, 32-33). Choć ziemie te (późniejsza Galilea) były piękne, wymagały cierpliwości, mężnego trudu oraz wiary.",
+      "biblicalText": "**32** Potomkom Neftalego przypadł w udziale los szósty, potomkom Neftalego według ich rodów. **33** Granica ich biegła z Chelef i od Dębu w Saananim do Adami-Hannekeb i Jabneel aż do Lakkum i dochodziła do Jordanu.",
       "iconName": "Compass",
       "chronologyOrder": 11
     },
@@ -214,7 +225,8 @@ export const joshuaJourney: Journey = {
       "periodLabel": "IV: Miasta Ucieczki i Lewitów",
       "bibleRef": "Joz 20, 7",
       "desc": "Wzniesienie specjalnych sanktuariów chroniących przed prawem zemsty i samosądem.",
-      "fullDesc": "„Wyznaczyli więc Kedesz w Galilei, na górze Neftalego, Sychem na górze Efraima i Kiriat-Arba, czyli Hebron, na górze Judy” (Joz 20, 7) oraz trzy kolejne po wschodniej stronie Jordanu (Becer, Ramot, Golan), by chronić każdego, kto popełnił nieumyślne zabójstwo.",
+      "fullDesc": "„Poświęcili w tym celu Kadesz w Galilei na górze Neftalego, Sychem na górze Efraima oraz Kiriat-Arba, czyli Hebron, na górze Judy” (Joz 20, 7) oraz trzy kolejne po wschodniej stronie Jordanu (Becer, Ramot, Golan), by chronić każdego, kto popełnił nieumyślne zabójstwo.",
+      "biblicalText": "**7** Poświęcili w tym celu Kadesz w Galilei na górze Neftalego, Sychem na górze Efraima oraz Kiriat-Arba, czyli Hebron, na górze Judy.",
       "iconName": "ShieldAlert",
       "chronologyOrder": 12
     },
@@ -228,7 +240,8 @@ export const joshuaJourney: Journey = {
       "periodLabel": "IV: Miasta Ucieczki i Lewitów",
       "bibleRef": "Joz 21, 41",
       "desc": "Wydzielenie 48 miast dla Lewitów i wieczna pamiątka osiedlenia Jozuego na Wzgórzach Efraima.",
-      "fullDesc": "„Wszystkich miast lewickich w środku posiadłości synów Izraela było czterdzieści osiem wraz z ich pastwiskami” (Joz 21, 41). Sam Jozue na zakończenie podziału otrzymał od ludu upragnione miasto Timnat-Serach na górze Efraima, w którym osiadł i dokończył błogosławionych dni życia.",
+      "fullDesc": "„Całkowita liczba miast lewickich pośród dziedzictwa Izraelitów wynosiła czterdzieści osiem z ich pastwiskami” (Joz 21, 41). Sam Jozue na zakończenie podziału otrzymał od ludu upragnione miasto Timnat-Serach na górze Efraima, w którym osiadł i dokończył błogosławionych dni życia.",
+      "biblicalText": "**41** Całkowita liczba miast lewickich pośród dziedzictwa Izraelitów wynosiła czterdzieści osiem z ich pastwiskami.",
       "iconName": "CheckCircle",
       "chronologyOrder": 13
     }

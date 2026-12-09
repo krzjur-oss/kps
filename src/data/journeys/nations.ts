@@ -52,6 +52,7 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 2",
       "desc": "Ludy utożsamiane z Kimerami, zamieszkujące dzisiejszą Ukrainę i południową Rosję.",
       "fullDesc": "„Synowie Jafeta: Gomer...” (Rdz 10, 2). Utożsamiany z Kimerami, zamieszkującymi pierwotnie tereny na północ od Morza Czarnego (dzisiejsza Ukraina i południowa Rosja).",
+      "biblicalText": "**2** Synowie Jafeta: Gomer, Magog, Madaj, Jawan, Tubal, Meszek i Tiras.",
       "iconName": "Compass",
       "chronologyOrder": 1
     },
@@ -66,6 +67,7 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 2",
       "desc": "Często łączony z ludami koczowniczymi Azji Środkowej lub terenami na północ od Kaukazu.",
       "fullDesc": "„...Magog...” (Rdz 10, 2). Często łączony z ludami koczowniczymi Azji Środkowej lub terenami na północ od Kaukazu.",
+      "biblicalText": "**2** Synowie Jafeta: Gomer, Magog, Madaj, Jawan, Tubal, Meszek i Tiras.",
       "iconName": "Compass",
       "chronologyOrder": 2
     },
@@ -80,6 +82,7 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 2",
       "desc": "Przodkowie Medów, zamieszkujący tereny dzisiejszego północno-zachodniego Iranu.",
       "fullDesc": "„...Madaj...” (Rdz 10, 2). Przodkowie Medów, zamieszkujący tereny dzisiejszego północno-zachodniego Iranu.",
+      "biblicalText": "**2** Synowie Jafeta: Gomer, Magog, Madaj, Jawan, Tubal, Meszek i Tiras.",
       "iconName": "Compass",
       "chronologyOrder": 3
     },
@@ -94,6 +97,7 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 2",
       "desc": "Odnosi się do Greków (Jonów) zamieszkujących Grecję kontynentalną oraz zachodnie wybrzeże Azji Mniejszej.",
       "fullDesc": "„...Jawan...” (Rdz 10, 2). Nazwa odnosząca się do Greków (Jonów), zamieszkujących Grecję kontynentalną oraz zachodnie wybrzeże Azji Mniejszej (dzisiejsza Turcja).",
+      "biblicalText": "**2** Synowie Jafeta: Gomer, Magog, Madaj, Jawan, Tubal, Meszek i Tiras.",
       "iconName": "Compass",
       "chronologyOrder": 4
     },
@@ -108,6 +112,7 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 2",
       "desc": "Ludy zamieszkujące Anatolię, tereny dzisiejszej Turcji i Gruzji.",
       "fullDesc": "„...Tubal, Meszek...” (Rdz 10, 2). Ludy zamieszkujące wschodnią część Azji Mniejszej (Anatolię), na terenach dzisiejszej Turcji i Gruzji.",
+      "biblicalText": "**2** Synowie Jafeta: Gomer, Magog, Madaj, Jawan, Tubal, Meszek i Tiras.",
       "iconName": "Compass",
       "chronologyOrder": 5
     },
@@ -122,6 +127,7 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 2",
       "desc": "Prawdopodobnie przodkowie Traków (Grecja/Bułgaria) lub starożytnych ludów morskich.",
       "fullDesc": "„...i Tiras” (Rdz 10, 2). Prawdopodobnie przodkowie Traków (dzisiejsza Bułgaria i europejska część Turcji) lub ludów morskich (Tyrreńczycy).",
+      "biblicalText": "**2** Synowie Jafeta: Gomer, Magog, Madaj, Jawan, Tubal, Meszek i Tiras.",
       "iconName": "Compass",
       "chronologyOrder": 6
     },
@@ -136,6 +142,7 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 3",
       "desc": "Lokalizowany we wschodniej Turcji i starożytnej Armenii.",
       "fullDesc": "„Synowie Gomera: Aszkenaz...” (Rdz 10, 3). Lokalizowany w okolicach jeziora Wan i Urmia (dzisiejsza wschodnia Turcja i Armenia).",
+      "biblicalText": "**3** Synowie Gomera: Aszkanaz, Rifat i Togarma.",
       "iconName": "Compass",
       "chronologyOrder": 7
     },
@@ -150,20 +157,22 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 3",
       "desc": "Siedliska wschodniej Anatolii, blisko granicy z Armenią.",
       "fullDesc": "„...i Togarma” (Rdz 10, 3). Region wschodniej Anatolii, blisko granicy z Armenią.",
+      "biblicalText": "**3** Synowie Gomera: Aszkanaz, Rifat i Togarma.",
       "iconName": "Compass",
       "chronologyOrder": 8
     },
     {
       "id": 9,
-      "name": "Elisza, Tarszisz, Kittim i Rodanim",
+      "name": "Elisza, Tarszisz, Kittim i Dodanim",
       "locationName": "Wyspy i wybrzeża śródziemnomorskie",
       "lat": 35.1,
       "lng": 33.3,
       "period": "jafet",
       "periodLabel": "I: Potomkowie Jafeta (Północ i Zachód)",
       "bibleRef": "Rdz 10, 4",
-      "desc": "Mieszkańcy wysp i wybrzeży: m.in. Cypr (Kittim, Elisza), Rodos (Rodanim) i Tarszisz.",
-      "fullDesc": "„Synowie Jawana: Elisza i Tarszisz, Kittim i Rodanim” (Rdz 10, 4). Grupy te zamieszkiwały wyspy i wybrzeża: Elisza (Cypr), Tarszisz (prawdopodobnie Tartessos w Hiszpanii lub Tars w Cylicji), Kittim (Cypr) oraz Rodanim (wyspa Rodos).",
+      "desc": "Mieszkańcy wysp i wybrzeży: m.in. Cypr (Kittim, Elisza), Rodos (Dodanim / Rodanim) i Tarszisz.",
+      "fullDesc": "„Synowie Jawana: Elisza i Tarszisz, Kittim i Dodanim” (Rdz 10, 4). Grupy te zamieszkiwały wyspy i wybrzeża: Elisza (Cypr), Tarszisz (prawdopodobnie Tartessos w Hiszpanii lub Tars w Cylicji), Kittim (Cypr) oraz Dodanim (w tradycji często łączone z wyspą Rodos / Rodanim).",
+      "biblicalText": "**4** Synowie Jawana: Elisza i Tarszisz, Kittim i Dodanim.",
       "iconName": "Compass",
       "chronologyOrder": 9
     },
@@ -178,6 +187,7 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 6",
       "desc": "Zasiedlił tereny dzisiejszego Sudanu, południowego Egiptu oraz dawnej Nubii.",
       "fullDesc": "„Synowie Chama: Kusz...” (Rdz 10, 6). Starożytna Etiopia (Nubia), tereny dzisiejszego Sudanu i południowego Egiptu.",
+      "biblicalText": "**6** Synowie Chama: Kusz, Misraim, Put i Kanaan.",
       "iconName": "Compass",
       "chronologyOrder": 10
     },
@@ -192,6 +202,7 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 6",
       "desc": "Biblijna nazwa Egiptu określająca ziemie wzdłuż rzeki Nil.",
       "fullDesc": "„...Misraim...” (Rdz 10, 6). Biblijna nazwa Egiptu, obejmująca dolinę i deltę Nilu.",
+      "biblicalText": "**6** Synowie Chama: Kusz, Misraim, Put i Kanaan.",
       "iconName": "Compass",
       "chronologyOrder": 11
     },
@@ -206,6 +217,7 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 6",
       "desc": "Utożsamiany z obszarem dzisiejszej Libii bądź Rogu Afryki.",
       "fullDesc": "„...Put...” (Rdz 10, 6). Utożsamiany z Libią lub krainą Punt (dzisiejsza Somalia/Erytrea).",
+      "biblicalText": "**6** Synowie Chama: Kusz, Misraim, Put i Kanaan.",
       "iconName": "Compass",
       "chronologyOrder": 12
     },
@@ -220,12 +232,13 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 6",
       "desc": "Tereny późniejszego Izraela, Palestyny, Libanu i zachodniej Syrii.",
       "fullDesc": "„...i Kanaan” (Rdz 10, 6). Obszar dzisiejszego Izraela, Palestyny, Libanu i zachodniej Syrii.",
+      "biblicalText": "**6** Synowie Chama: Kusz, Misraim, Put i Kanaan.",
       "iconName": "Compass",
       "chronologyOrder": 13
     },
     {
       "id": 14,
-      "name": "Seba, Hawila, Sabta, Raama i Sabteka",
+      "name": "Seba, Chawila, Sabta, Rama i Sabteka",
       "locationName": "Południowe i wschodnie wybrzeża Arabii",
       "lat": 15.5,
       "lng": 48,
@@ -233,7 +246,8 @@ export const nationsJourney: Journey = {
       "periodLabel": "II: Potomkowie Chama (Południe)",
       "bibleRef": "Rdz 10, 7",
       "desc": "Wybrzeża Półwyspu Arabskiego oraz róg Afryki (Jemen, Oman, Etiopia).",
-      "fullDesc": "„Synowie Kusza: Seba, Hawila, Sabta, Raama i Sabteka” (Rdz 10, 7). Ludy te zamieszkiwały głównie południowe i wschodnie wybrzeża Półwyspu Arabskiego oraz róg Afryki (dzisiejszy Jemen, Oman, Etiopia).",
+      "fullDesc": "„Synowie Kusza: Seba, Chawila, Sabta, Rama i Sabteka” (Rdz 10, 7). Ludy te zamieszkiwały głównie południowe i wschodnie wybrzeża Półwyspu Arabskiego oraz róg Afryki (dzisiejszy Jemen, Oman, Etiopia).",
+      "biblicalText": "**7** Synowie Kusza: Seba, Chawila, Sabta, Rama i Sabteka. Synowie Ramy: Saba i Dedan.",
       "iconName": "Compass",
       "chronologyOrder": 14
     },
@@ -248,6 +262,7 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 8",
       "desc": "Pierwszy mocrz na ziemi, panujący w kraju Szinear (Mezopotamia).",
       "fullDesc": "„Kusz zaś zrodził Nimroda, który był pierwszym mocarzem na ziemi” (Rdz 10, 8). Jego królestwo obejmowało Mezopotamię: Babel (Babilon), Erek (Uruk) i Akkad w krainie Szinear (dzisiejszy Irak).",
+      "biblicalText": "**8** Kusz zaś zrodził Nimroda, który był pierwszym mocarzem na ziemi.",
       "iconName": "Compass",
       "chronologyOrder": 15
     },
@@ -261,7 +276,8 @@ export const nationsJourney: Journey = {
       "periodLabel": "II: Potomkowie Chama (Południe)",
       "bibleRef": "Rdz 10, 14",
       "desc": "Osiadła na wybrzeżu grupa ludów związana archeologicznie ze Strefą Gazy.",
-      "fullDesc": "„...oraz Kasluchitów, od których pochodzą Filistyni...” (Rdz 10, 14). Lud osiadły na południowym wybrzeżu Kanaanu (dzisiejsza Strefa Gazy i okolice Aszdodu).",
+      "fullDesc": "„...Patrusim i Kasluchim, od których pochodzą Filistyni...” (Rdz 10, 14). Lud osiadły na południowym wybrzeżu Kanaanu (dzisiejsza Strefa Gazy i okolice Aszdodu).",
+      "biblicalText": "**14** Patrusim i Kasluchim, od których pochodzą Filistyni i Kaftoryci.",
       "iconName": "Compass",
       "chronologyOrder": 16
     },
@@ -275,7 +291,8 @@ export const nationsJourney: Journey = {
       "periodLabel": "II: Potomkowie Chama (Południe)",
       "bibleRef": "Rdz 10, 15",
       "desc": "Główny port fenicki pełniący rolę handlowego centrum Morza Śródziemnego.",
-      "fullDesc": "„Kanaan zaś zrodził Sydona, swego pierworodnego...” (Rdz 10, 15). Fenickie miasto portowe na wybrzeżu dzisiejszego Libanu.",
+      "fullDesc": "„Kanaan zaś zrodził: Sydona pierworodnego...” (Rdz 10, 15). Fenickie miasto portowe na wybrzeżu dzisiejszego Libanu.",
+      "biblicalText": "**15** Kanaan zaś zrodził: Sydona pierworodnego i Cheta.",
       "iconName": "Compass",
       "chronologyOrder": 17
     },
@@ -290,6 +307,7 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 16-17",
       "desc": "Przedizraelskie ludy zamieszkujące wzgórza ziemi Kanaan.",
       "fullDesc": "„...Jebusytów, Amorytów, Girgaszytów, Chiwwitów...” (Rdz 10, 16-17). Ludy zamieszkujące górzyste tereny Kanaanu i Syrii przed podbojem izraelskim.",
+      "biblicalText": "**16** A ponadto: Jebusytów, Amorytów, Girgaszytów, **17** Chiwwitów, Arkitów, Sinitów,",
       "iconName": "Compass",
       "chronologyOrder": 18
     },
@@ -304,6 +322,7 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 22",
       "desc": "Obszary położone na wschód od dolnej Mezopotamii (dzisiejszy Chuzestan).",
       "fullDesc": "„Synowie Sema: Elam...” (Rdz 10, 22). Kraina położona na wschód od dolnej Mezopotamii, w dzisiejszym południowo-zachodnim Iranie (Chuzestan).",
+      "biblicalText": "**22** Synowie Sema: Elam, Aszszur, Arpachszad, Lud i Aram.",
       "iconName": "Compass",
       "chronologyOrder": 19
     },
@@ -318,6 +337,7 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 22",
       "desc": "Rdzenna kraina asyryjska w górnym biegu rzeki Tygrys.",
       "fullDesc": "„...Aszszur...” (Rdz 10, 22). Rdzenna Asyria, położona w górnym biegu Tygrysu (dzisiejszy północny Irak).",
+      "biblicalText": "**22** Synowie Sema: Elam, Aszszur, Arpachszad, Lud i Aram.",
       "iconName": "Compass",
       "chronologyOrder": 20
     },
@@ -332,6 +352,7 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 22",
       "desc": "Górsko-równinne obszary powiązane z dawną osadą Arrapcha.",
       "fullDesc": "„...Arpachszad...” (Rdz 10, 22). Często łączony z regionem Arrapcha (dzisiejszy Kirkuk w Iraku).",
+      "biblicalText": "**22** Synowie Sema: Elam, Aszszur, Arpachszad, Lud i Aram.",
       "iconName": "Compass",
       "chronologyOrder": 21
     },
@@ -346,6 +367,7 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 22",
       "desc": "Kraina utożsamiana z późniejszą Lidią w zachodniej części dzisiejszej Turcji.",
       "fullDesc": "„...Lud...” (Rdz 10, 22). Utożsamiany z Lidią w zachodniej części Azji Mniejszej (dzisiejsza Turcja).",
+      "biblicalText": "**22** Synowie Sema: Elam, Aszszur, Arpachszad, Lud i Aram.",
       "iconName": "Compass",
       "chronologyOrder": 22
     },
@@ -360,12 +382,13 @@ export const nationsJourney: Journey = {
       "bibleRef": "Rdz 10, 22",
       "desc": "Praojciec Aramejczyków zasiedlających północną Mezopotamię i Syrię.",
       "fullDesc": "„...i Aram” (Rdz 10, 22). Przodek Aramejczyków, zamieszkujących tereny dzisiejszej Syrii i północnej Mezopotamii.",
+      "biblicalText": "**22** Synowie Sema: Elam, Aszszur, Arpachszad, Lud i Aram.",
       "iconName": "Compass",
       "chronologyOrder": 23
     },
     {
       "id": 24,
-      "name": "Uz, Chul, Geter i Masz",
+      "name": "Us, Chul, Geter i Masz",
       "locationName": "Pustynne obszary Syrii",
       "lat": 32.5,
       "lng": 37.5,
@@ -373,7 +396,8 @@ export const nationsJourney: Journey = {
       "periodLabel": "III: Potomkowie Sema (Wschód i Centrum)",
       "bibleRef": "Rdz 10, 23",
       "desc": "Nomadyczne rody aramejskie zamieszkujące stepy dzisiejszej Syrii i Jordanii.",
-      "fullDesc": "„Synowie Aramu: Uz, Chul, Geter i Masz” (Rdz 10, 23). Plemiona aramejskie zamieszkujące pustynne i półpustynne obszary Syrii i Jordanii.",
+      "fullDesc": "„Synowie Arama: Us, Chul, Geter i Masz” (Rdz 10, 23). Plemiona aramejskie zamieszkujące pustynne i półpustynne obszary Syrii i Jordanii.",
+      "biblicalText": "**23** Synowie Arama: Us, Chul, Geter i Masz.",
       "iconName": "Compass",
       "chronologyOrder": 24
     },
@@ -387,13 +411,14 @@ export const nationsJourney: Journey = {
       "periodLabel": "III: Potomkowie Sema (Wschód i Centrum)",
       "bibleRef": "Rdz 10, 21",
       "desc": "Sławny praojciec Hebrajczyków, z koczowniczych rodów 'zza rzeki' Eufrat.",
-      "fullDesc": "„Sema, który był praojcem wszystkich synów Ebera...” (Rdz 10, 21). Postać łączona z Hebrajczykami; nazwa może odnosić się do ludów koczowniczych „zza rzeki” (Eufratu).",
+      "fullDesc": "„Również Semowi, praojcu wszystkich Hebrajczyków...” (Rdz 10, 21). Postać łączona z Hebrajczykami (synami Ebera); nazwa może odnosić się do ludów koczowniczych „zza rzeki” (Eufratu).",
+      "biblicalText": "**21** Również Semowi, praojcu wszystkich Hebrajczyków i starszemu bratu Jafeta, urodzili się [synowie].",
       "iconName": "Compass",
       "chronologyOrder": 25
     },
     {
       "id": 26,
-      "name": "Joktan (Ofir i Hawila)",
+      "name": "Joktan (Ofir i Chawila)",
       "locationName": "Południowy Półwysep Arabski (Jemen)",
       "lat": 16,
       "lng": 44,
@@ -401,7 +426,8 @@ export const nationsJourney: Journey = {
       "periodLabel": "III: Potomkowie Sema (Wschód i Centrum)",
       "bibleRef": "Rdz 10, 26-29",
       "desc": "Plemiona zamieszkujące bogaty terytorialnie Jemen - źródło złota i żywic.",
-      "fullDesc": "„Joktan zrodził: Almodada... Ofira, Hawilę i Jobaba” (Rdz 10, 26-29). Plemiona te zamieszkiwały południową część Półwyspu Arabskiego (dzisiejszy Jemen i Arabia Saudyjska). Ofir słynął ze złota, a Hawila z bogactw naturalnych.",
+      "fullDesc": "„Joktan był ojcem Almodada [...] Ofira, Chawili i Jobaba” (Rdz 10, 26-29). Plemiona te zamieszkiwały południową część Półwyspu Arabskiego (dzisiejszy Jemen i Arabia Saudyjska). Ofir słynął ze złota, a Chawila z bogactw naturalnych.",
+      "biblicalText": "**26** Joktan był ojcem Almodada, Szelefa, Chasarmaweta, Jeracha, **27** Hadorama, Uzala, Dikli, **28** Obala, Abimaela, Saby, **29** Ofira, Chawili i Jobaba. Oni wszyscy byli synami Joktana.",
       "iconName": "Compass",
       "chronologyOrder": 26
     },
@@ -415,7 +441,8 @@ export const nationsJourney: Journey = {
       "periodLabel": "II: Potomkowie Chama (Południe)",
       "bibleRef": "Rdz 10, 19",
       "desc": "Precyzyjnie nakreślone ramy terytorialne plemion kananejskich.",
-      "fullDesc": "„Granica Kananejczyków biegła od Sydonu w stronę Geraru aż do Gazy, a potem w stronę Sodomy, Gomory, Admy i Seboim aż do Laszy” (Rdz 10, 19). Ten starożytny opis pozwala geografom na precyzyjną lokalizację stref osadnictwa.",
+      "fullDesc": "„Granica Kananejczyków biegła od Sydonu w kierunku Geraru aż do Gazy, a potem w kierunku Sodomy, Gomory, Admy i Seboim – aż do Leszy” (Rdz 10, 19). Ten starożytny opis pozwala geografom na precyzyjną lokalizację stref osadnictwa.",
+      "biblicalText": "**19** Granica Kananejczyków biegła od Sydonu w kierunku Geraru aż do Gazy, a potem w kierunku Sodomy, Gomory, Admy i Seboim – aż do Leszy.",
       "iconName": "Compass",
       "chronologyOrder": 27
     }

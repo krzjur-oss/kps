@@ -9,6 +9,7 @@ export interface JourneyEvent {
   bibleRef: string;
   desc: string;
   fullDesc: string;
+  biblicalText: string;
   iconName: string;
   chronologyOrder: number;
 }

@@ -341,14 +341,14 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
       id: 5,
       question: "Jakie zwierzę zostało złożone w ofierze na Górze Moria zamiast ocalonego Izaaka?",
       options: [
-        "Zaplątany w zaroślach baranek",
+        "Baran uwikłany rogami w zaroślach",
         "Para synogarlic",
         "Cielec",
         "Biała gołębica"
       ],
       correctAnswerIndex: 0,
       biblicalContext: "Rdz 22, 1-19",
-      explanation: "Gdy Anioł Pański powstrzymał rękę Abrahama w ostatniej chwili, zamiast Izaaka ofiarowany został zaplątany w zaroślach baranek."
+      explanation: "Gdy Anioł Pański powstrzymał rękę Abrahama w ostatniej chwili, zamiast Izaaka ofiarowany został baran uwikłany rogami w zaroślach."
     }
   ],
   exodus: [
@@ -821,12 +821,12 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
       options: [
         "Przez tylne okno ogrodu",
         "Wnieśli go tajnym tunelem wodnym",
-        "Odkryli dach nad miejscem pobytu Jezusa i spuścili łoże przez otwór",
+        "Odkryli dach nad miejscem pobytu Jezusa i spuścili nosze przez otwór",
         "Zaczekali nocą przy bramie miejskiej"
       ],
       correctAnswerIndex: 2,
       biblicalContext: "Mk 2, 1-12",
-      explanation: "Nie mogąc przedrzeć się przez tłum, przyjaciele paralityka odkryli dach domu w Kafarnaum i spuścili łoże z chorym prosto przed Jezusa."
+      explanation: "Nie mogąc przedrzeć się przez tłum, przyjaciele paralityka odkryli dach domu w Kafarnaum i spuścili nosze z chorym prosto przed Jezusa."
     },
     // DO REDAKCJI
     {
@@ -916,7 +916,7 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
   israel_conquests: [
     {
       id: 1,
-      question: "W którym roku p.n.e. upadła Samaria under the assault of Assyria, co zakończyło istnienie królestwa północnego (Izraela)?",
+      question: "W którym roku p.n.e. upadła Samaria pod naporem Asyrii, co zakończyło istnienie królestwa północnego (Izraela)?",
       options: [
         "586 r. p.n.e.",
         "722 r. p.n.e.",
@@ -929,7 +929,7 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
     },
     {
       id: 2,
-      question: "Które starożytne potężne miasto zostało zburzone i spalone jako 'głowa wszystkich tych królestw' w kampanii północnej Jozuego?",
+      question: "Które starożytne potężne miasto zostało zburzone i spalone jako 'stolica wszystkich tych królestw' w kampanii północnej Jozuego?",
       options: [
         "Gibeon",
         "Lakisz",
@@ -938,7 +938,7 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
       ],
       correctAnswerIndex: 2,
       biblicalContext: "Joz 11, 10-11",
-      explanation: "Hazor było uważane za głowę królestw północnego Kanaanu i zostało spalone ogniem przez Jozuego po bitwie nad wodami Merom."
+      explanation: "Chasor (Hazor) było niegdyś stolicą wszystkich tych królestw północnego Kanaanu i zostało spalone ogniem przez Jozuego po bitwie nad wodami Merom."
     },
     // DO REDAKCJI
     {
@@ -1056,7 +1056,7 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
   peter_journey: [
     {
       id: 1,
-      question: "W okolicach którego starożytnego miasta, u stóp góry Hermon, Piotr złożył słynne wyznanie wiary („Ty jesteś Mesjasz”), na co Jezus obiecał klucze Królestwa Niebieskiego?",
+      question: "W okolicach którego starożytnego miasta, u stóp góry Hermon, Piotr złożył słynne wyznanie wiary („Ty jesteś Mesjasz, Syn Boga żywego”), na co Jezus obiecał klucze Królestwa Niebieskiego?",
       options: [
         "Kafarnaum",
         "Antiochia",
@@ -1092,7 +1092,7 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
       ],
       correctAnswerIndex: 1,
       biblicalContext: "J 21, 15-17",
-      explanation: "W Tabha nad Jeziorem Galilejskim Jezus trzykrotnie zapytał Piotra o miłość („czy miłujesz Mnie...” ), powierzając mu pasterską troskę o swoje baranki i owce."
+      explanation: "W Tabha nad Jeziorem Galilejskim Jezus trzykrotnie zapytał Piotra o miłość („czy miłujesz Mnie...”), powierzając mu pasterską troskę o swoje baranki i owce."
     },
     // DO REDAKCJI
     {
@@ -1142,7 +1142,7 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
       question: "Które słynne wyznanie złożyła Rut Moabitka swojej teściowej Noemi decydując o wspólnej podróży do Betlejem?",
       options: [
         "„Choćby wszyscy cię opuścili, ja pozostanę z tobą”",
-        "„Gdzie ty pójdziesz, tam ja pójdę... twój lud będzie moim ludem, a twój Bóg będzie moim Bogiem”",
+        "„Gdzie ty pójdziesz, tam ja pójdę... twój naród będzie moim narodem, a twój Bóg będzie moim Bogiem”",
         "„Przysięgam na moją krew, że odkupię ziemię mojego męża”",
         "„Oto ja, służebnica twoja, będę prać i mlić zboże dla ciebie”"
       ],
@@ -1217,7 +1217,7 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
       ],
       correctAnswerIndex: 2,
       biblicalContext: "1 Sm 7, 12",
-      explanation: "Samuel wzniósł kamień i nazwał go Ebenezer, wyznając z głęboką wdzięcznością: „Aż dotąd pomagał nam Pan”."
+      explanation: "Samuel wzniósł kamień i nazwał go Eben-Haezer (Ebenezer), mówiąc: „Aż dotąd wspierał nas Pan”."
     },
     {
       id: 3,
@@ -1237,14 +1237,14 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
       id: 4,
       question: "Jakie pouczenie wypowiedział prorok Samuel w Gilgal wobec nieposłuszeństwa króla Saula?",
       options: [
-        "„Oto posłuszeństwo lepsze jest od ofiary, a uległość – od tłuszczu baranów”",
+        "„Właśnie, lepsze jest posłuszeństwo od ofiary, uległość – od tłuszczu baranów”",
         "„Mów, Panie, bo sługa Twój słucha”",
         "„Ustanów nam króla nad wszystkimi plemionami”",
-        "„Aż dotąd pomagał nam Pan”"
+        "„Aż dotąd wspierał nas Pan”"
       ],
       correctAnswerIndex: 0,
       biblicalContext: "1 Sm 15, 22",
-      explanation: "W Gilgal Samuel ogłosił odrzucenie nieposłusznego Saula, mówiąc: „Oto posłuszeństwo lepsze jest od ofiary, a uległość – od tłuszczu baranów”."
+      explanation: "W Gilgal Samuel ogłosił odrzucenie nieposłusznego Saula, mówiąc: „Właśnie, lepsze jest posłuszeństwo od ofiary, uległość – od tłuszczu baranów”."
     },
     // DO REDAKCJI
     {
@@ -1252,7 +1252,7 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
       question: "Dlaczego Bóg nakazał Samuelowi w Betlejem nie kierować się wzrostem starszych synów Jessego przy wyborze przyszłego króla?",
       options: [
         "Ponieważ Dawid był najstarszym wojownikiem w rodzie",
-        "Ponieważ „człowiek patrzy na to, co widoczne dla oczu, Pan zaś patrzy na serce”",
+        "Ponieważ „człowiek widzi to, co dostępne dla oczu, a Pan widzi serce”",
         "Ponieważ Dawid mieszkał najbliżej sanktuarium w Szilo",
         "Ponieważ pozostali bracia nie byli w domu ojca"
       ],
@@ -1519,7 +1519,7 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
         "W Dolinie Akor"
       ],
       correctAnswerIndex: 0,
-      biblicalContext: "Dn 3, 1-97",
+      biblicalContext: "Dn 3, 1-30",
       explanation: "Na równinie Dura (południowy wschód od Babilonu) król Nabuchodonozor wzniósł złoty posąg wysokości sześćdziesięciu łokci, a trzej młodzieńcy zostali cudownie ocaleni z ognistego pieca."
     },
     // DO REDAKCJI
@@ -1533,7 +1533,7 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
         "W stronę Egiptu"
       ],
       correctAnswerIndex: 1,
-      biblicalContext: "Dn 6, 1-29",
+      biblicalContext: "Dn 6, 1-28",
       explanation: "Mimo zakazu króla Dariusza Daniel trzy razy dziennie modlił się na kolanach przy otwartych oknach skierowanych ku Jerozolimie, za co został wrzucony do lwiej jamy i cudownie ocalony."
     }
   ]

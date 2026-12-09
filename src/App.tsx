@@ -94,6 +94,7 @@ export default function App() {
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPlayingSpeech, setIsPlayingSpeech] = useState(false);
+  const [speechSource, setSpeechSource] = useState<'summary' | 'biblicalText' | null>(null);
   const [isAutoplaySpeechSynced, setIsAutoplaySpeechSynced] = useState(false);
   const [polishVoice, setPolishVoice] = useState<SpeechSynthesisVoice | null>(null);
   const [ttsAvailable, setTtsAvailable] = useState(false);
@@ -128,13 +129,18 @@ export default function App() {
       window.speechSynthesis.cancel();
     }
     setIsPlayingSpeech(false);
+    setSpeechSource(null);
     if (transitionTimeoutRef.current) {
       clearTimeout(transitionTimeoutRef.current);
       transitionTimeoutRef.current = null;
     }
   };
 
-  const startSpeech = (textToRead: string, onSpeechEndCallback?: () => void) => {
+  const startSpeech = (
+    textToRead: string,
+    onSpeechEndCallback?: () => void,
+    source: 'summary' | 'biblicalText' = 'summary'
+  ) => {
     if (typeof window === "undefined" || !window.speechSynthesis || !ttsAvailable) return;
 
     stopAllSpeechAndTransitions();
@@ -146,12 +152,14 @@ export default function App() {
 
     const sessionId = ++speechSessionRef.current;
     setIsPlayingSpeech(true);
+    setSpeechSource(source);
 
     const speakChunk = (index: number) => {
       if (speechSessionRef.current !== sessionId) return;
       if (index >= chunks.length) {
         speechUtteranceRef.current = null;
         setIsPlayingSpeech(false);
+        setSpeechSource(null);
         if (onSpeechEndCallback) {
           onSpeechEndCallback();
         }
@@ -176,6 +184,7 @@ export default function App() {
         }
         speechUtteranceRef.current = null;
         setIsPlayingSpeech(false);
+        setSpeechSource(null);
         if (isAutoplaySpeechSyncedRef.current) {
           setIsPlaying(false);
         }
@@ -189,16 +198,23 @@ export default function App() {
     speakChunk(0);
   };
 
-  const handleToggleSpeech = (textToRead: string, onSpeechEndCallback?: () => void) => {
+  const handleToggleSpeech = (
+    textToRead: string,
+    source: 'summary' | 'biblicalText' = 'summary',
+    onSpeechEndCallback?: () => void
+  ) => {
     if (typeof window === "undefined" || !window.speechSynthesis || !ttsAvailable) return;
 
-    if (isPlayingSpeech) {
+    if (isPlayingSpeech && speechSource === source) {
       stopAllSpeechAndTransitions();
       if (isAutoplaySpeechSynced) {
         setIsPlaying(false);
       }
     } else {
-      startSpeech(textToRead, onSpeechEndCallback);
+      if (isAutoplaySpeechSynced && source !== 'summary') {
+        setIsPlaying(false);
+      }
+      startSpeech(textToRead, onSpeechEndCallback, source);
     }
   };
 
@@ -434,6 +450,7 @@ export default function App() {
             activeJourney={activeJourney}
             onChangeJourney={handleSelectJourney}
             isPlayingSpeech={isPlayingSpeech}
+            speechSource={speechSource}
             ttsAvailable={ttsAvailable}
             handleToggleSpeech={handleToggleSpeech}
             onOpenTutorial={() => setIsTutorialOpen(true)}
@@ -531,31 +548,31 @@ export default function App() {
                   
                   {/* Voice Reader Button */}
                   <button
-                    onClick={() => handleToggleSpeech(`${activeEvent.name}. ${activeEvent.desc}. Kontekst: ${activeEvent.fullDesc}`)}
+                    onClick={() => handleToggleSpeech(`${activeEvent.name}. ${activeEvent.desc}. Kontekst: ${activeEvent.fullDesc}`, 'summary')}
                     disabled={!ttsAvailable}
                     className={`p-1.5 rounded-lg border ml-1 transition-colors ${
                       !ttsAvailable
                         ? 'bg-[#f2f0e9] text-[#6b6b52] border-[#e5e5d1] opacity-75 cursor-not-allowed'
-                        : isPlayingSpeech
+                        : isPlayingSpeech && speechSource === 'summary'
                         ? 'bg-[#a64d32] text-white border-transparent cursor-pointer'
                         : 'bg-white text-[#5a5a40] border-[#e5e5d1] hover:bg-[#f2f0e9]/50 cursor-pointer'
                     }`}
                     title={
                       !ttsAvailable
                         ? "Brak polskiego głosu na tym urządzeniu"
-                        : isPlayingSpeech
+                        : isPlayingSpeech && speechSource === 'summary'
                         ? "Zatrzymaj lektora"
                         : "Odtwórz lektora"
                     }
                     aria-label={
                       !ttsAvailable
                         ? "Brak polskiego głosu na tym urządzeniu"
-                        : isPlayingSpeech
+                        : isPlayingSpeech && speechSource === 'summary'
                         ? "Zatrzymaj lektora"
                         : "Odtwórz lektora"
                     }
                   >
-                    {isPlayingSpeech ? (
+                    {isPlayingSpeech && speechSource === 'summary' ? (
                       <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                     ) : (
                       <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
