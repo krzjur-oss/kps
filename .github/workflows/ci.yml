@@ -1,0 +1,38 @@
+name: Kontrola CI (Pull Request)
+
+on:
+  pull_request:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lint, testy i build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobranie repozytorium
+        uses: actions/checkout@v4
+
+      - name: Konfiguracja Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalacja zależności
+        run: npm ci
+
+      - name: Weryfikacja typów TypeScript
+        run: npm run lint
+
+      - name: Uruchomienie testów jednostkowych
+        run: npm test
+
+      - name: Budowanie wersji produkcyjnej
+        run: npm run build
+        env:
+          VITE_BASE_URL: /

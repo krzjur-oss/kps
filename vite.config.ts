@@ -9,8 +9,17 @@ const pkg = JSON.parse(
   readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')
 ) as { version: string };
 
-// TODO(właściciel): W przypadku hostingu w podścieżce ustaw VITE_BASE_URL np. na '/atlas/' lub pozostaw './'.
-const APP_BASE = process.env.VITE_BASE_URL || './';
+function normalizeBase(raw?: string): string {
+  const value = raw?.trim();
+  if (!value || value === './') {
+    return './';
+  }
+  const withLeadingSlash = value.startsWith('/') ? value : `/${value}`;
+  return `${withLeadingSlash.replace(/\/+$/, '')}/`;
+}
+
+// TODO(właściciel): W przypadku hostingu w podścieżce ustaw VITE_BASE_URL np. na '/atlas/' lub pozostaw './' (dla GitHub Pages ustawiane automatycznie w workflow).
+const APP_BASE = normalizeBase(process.env.VITE_BASE_URL);
 
 export default defineConfig(() => {
   return {
