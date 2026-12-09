@@ -4,11 +4,14 @@ import { INTRO_JOURNEY_OPTION, JOURNEY_OPTION_GROUPS } from './data/journeyOptio
 import { quizQuestions } from './data/quizData';
 import { safeStorage } from './lib/safeStorage';
 import {
-  subscribePolishVoice,
-  stripMarkdown,
-  expandScriptureRefs,
-  applyPronunciations,
-  splitIntoChunks,
+  pickPolishVoice,
+  subscribePolishVoices,
+  DIGNIFIED_SPEECH_RATE,
+  DIGNIFIED_SPEECH_PITCH,
+  buildSummarySpeechSegments,
+  buildBiblicalSpeechSegments,
+  buildGuidedStationSegments,
+  type SpeechSegment,
 } from './lib/tts';
 import MapContainer from './components/MapContainer';
 import Sidebar from './components/Sidebar';
@@ -92,23 +95,39 @@ export default function App() {
 
   const events = activeJourney.events;
 
+  const VOICE_STORAGE_KEY = 'gospel_map_voice_uri';
+
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isPlayingSpeech, setIsPlayingSpeech] = useState(false);
-  const [speechSource, setSpeechSource] = useState<'summary' | 'biblicalText' | null>(null);
+  const [speechPhase, setSpeechPhase] = useState<'idle' | 'speaking' | 'contemplating'>('idle');
+  const [speechSource, setSpeechSource] = useState<'summary' | 'biblicalText' | 'guided' | 'sample' | null>(null);
   const [isAutoplaySpeechSynced, setIsAutoplaySpeechSynced] = useState(false);
-  const [polishVoice, setPolishVoice] = useState<SpeechSynthesisVoice | null>(null);
+  const [polishVoices, setPolishVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [selectedVoiceURI, setSelectedVoiceURI] = useState<string>(
+    () => safeStorage.get(VOICE_STORAGE_KEY) || ''
+  );
   const [ttsAvailable, setTtsAvailable] = useState(false);
   const [speechError, setSpeechError] = useState<string | null>(null);
 
+  const isPlayingSpeech = speechPhase === 'speaking';
+  const isContemplating = isPlaying && isAutoplaySpeechSynced && speechPhase === 'contemplating';
+
+  const activePolishVoice = useMemo(
+    () => pickPolishVoice(polishVoices, selectedVoiceURI || null),
+    [polishVoices, selectedVoiceURI]
+  );
+
   const speechUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const speechSessionRef = useRef(0);
-  const transitionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const pauseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const transitionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isAutoplaySpeechSyncedRef = useRef(isAutoplaySpeechSynced);
   isAutoplaySpeechSyncedRef.current = isAutoplaySpeechSynced;
+  const activePolishVoiceRef = useRef(activePolishVoice);
+  activePolishVoiceRef.current = activePolishVoice;
 
   useEffect(() => {
-    return subscribePolishVoice((voice, available) => {
-      setPolishVoice(voice);
+    return subscribePolishVoices((voices, available) => {
+      setPolishVoices(voices);
       setTtsAvailable(available);
       if (!available) {
         setIsAutoplaySpeechSynced(false);
@@ -121,60 +140,73 @@ export default function App() {
     return events.find(e => e.id === activeEventId) || null;
   }, [events, activeEventId]);
 
-  // Clean stop of any pending speech and timeouts
+  // Clean stop of any pending speech, inter-segment pauses, and timeouts
   const stopAllSpeechAndTransitions = () => {
     speechSessionRef.current += 1;
     speechUtteranceRef.current = null;
-    if (typeof window !== "undefined" && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
+    if (pauseTimeoutRef.current) {
+      clearTimeout(pauseTimeoutRef.current);
+      pauseTimeoutRef.current = null;
     }
-    setIsPlayingSpeech(false);
-    setSpeechSource(null);
     if (transitionTimeoutRef.current) {
       clearTimeout(transitionTimeoutRef.current);
       transitionTimeoutRef.current = null;
     }
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeechPhase('idle');
+    setSpeechSource(null);
   };
 
-  const startSpeech = (
-    textToRead: string,
-    onSpeechEndCallback?: () => void,
-    source: 'summary' | 'biblicalText' = 'summary'
+  const startSpeechSegments = (
+    segments: SpeechSegment[],
+    source: 'summary' | 'biblicalText' | 'guided' | 'sample',
+    onComplete?: () => void
   ) => {
-    if (typeof window === "undefined" || !window.speechSynthesis || !ttsAvailable) return;
+    if (typeof window === 'undefined' || !window.speechSynthesis || !ttsAvailable) return;
+    if (segments.length === 0) return;
 
     stopAllSpeechAndTransitions();
     setSpeechError(null);
 
-    const processed = applyPronunciations(expandScriptureRefs(stripMarkdown(textToRead)));
-    const chunks = splitIntoChunks(processed, 180);
-    if (chunks.length === 0) return;
-
     const sessionId = ++speechSessionRef.current;
-    setIsPlayingSpeech(true);
+    setSpeechPhase('speaking');
     setSpeechSource(source);
 
-    const speakChunk = (index: number) => {
+    const speakSegment = (index: number) => {
       if (speechSessionRef.current !== sessionId) return;
-      if (index >= chunks.length) {
+      if (index >= segments.length) {
         speechUtteranceRef.current = null;
-        setIsPlayingSpeech(false);
-        setSpeechSource(null);
-        if (onSpeechEndCallback) {
-          onSpeechEndCallback();
+        if (onComplete) {
+          onComplete();
+        } else {
+          setSpeechPhase('idle');
+          setSpeechSource(null);
         }
         return;
       }
 
-      const utterance = new SpeechSynthesisUtterance(chunks[index]);
+      const segment = segments[index];
+      const utterance = new SpeechSynthesisUtterance(segment.text);
       utterance.lang = 'pl-PL';
-      if (polishVoice) {
-        utterance.voice = polishVoice;
+      utterance.rate = DIGNIFIED_SPEECH_RATE;
+      utterance.pitch = DIGNIFIED_SPEECH_PITCH;
+      if (activePolishVoiceRef.current) {
+        utterance.voice = activePolishVoiceRef.current;
       }
 
       utterance.onend = () => {
         if (speechUtteranceRef.current !== utterance || speechSessionRef.current !== sessionId) return;
-        speakChunk(index + 1);
+        const delayMs = index < segments.length - 1 ? segment.pauseAfterMs : 0;
+        if (delayMs > 0) {
+          pauseTimeoutRef.current = setTimeout(() => {
+            pauseTimeoutRef.current = null;
+            speakSegment(index + 1);
+          }, delayMs);
+        } else {
+          speakSegment(index + 1);
+        }
       };
 
       utterance.onerror = (event) => {
@@ -183,7 +215,7 @@ export default function App() {
           return;
         }
         speechUtteranceRef.current = null;
-        setIsPlayingSpeech(false);
+        setSpeechPhase('idle');
         setSpeechSource(null);
         if (isAutoplaySpeechSyncedRef.current) {
           setIsPlaying(false);
@@ -195,33 +227,86 @@ export default function App() {
       window.speechSynthesis.speak(utterance);
     };
 
-    speakChunk(0);
+    speakSegment(0);
   };
 
-  const handleToggleSpeech = (
-    textToRead: string,
-    source: 'summary' | 'biblicalText' = 'summary',
-    onSpeechEndCallback?: () => void
-  ) => {
-    if (typeof window === "undefined" || !window.speechSynthesis || !ttsAvailable) return;
+  const handleToggleSectionSpeech = (source: 'summary' | 'biblicalText') => {
+    if (typeof window === 'undefined' || !window.speechSynthesis || !ttsAvailable || !activeEvent) return;
 
-    if (isPlayingSpeech && speechSource === source) {
+    if (speechPhase === 'speaking' && speechSource === source) {
       stopAllSpeechAndTransitions();
       if (isAutoplaySpeechSynced) {
         setIsPlaying(false);
       }
-    } else {
-      if (isAutoplaySpeechSynced && source !== 'summary') {
-        setIsPlaying(false);
-      }
-      startSpeech(textToRead, onSpeechEndCallback, source);
+      return;
+    }
+
+    if (isPlaying) {
+      setIsPlaying(false);
+    }
+
+    const segments =
+      source === 'biblicalText'
+        ? buildBiblicalSpeechSegments(activeEvent.bibleRef, activeEvent.biblicalText)
+        : buildSummarySpeechSegments(activeEvent.name, activeEvent.desc, activeEvent.fullDesc);
+
+    startSpeechSegments(segments, source);
+  };
+
+  const handleToggleSampleSpeech = () => {
+    if (typeof window === 'undefined' || !window.speechSynthesis || !ttsAvailable) return;
+
+    if (speechPhase === 'speaking' && speechSource === 'sample') {
+      stopAllSpeechAndTransitions();
+      return;
+    }
+
+    if (isPlaying) {
+      setIsPlaying(false);
+    }
+
+    const sampleSegments: SpeechSegment[] = [
+      {
+        text: 'Krainy Pisma Świętego.',
+        pauseAfterMs: 900,
+      },
+      {
+        text: 'Oto spokojny głos lektora do rozważania stacji oraz Słowa Bożego.',
+        pauseAfterMs: 0,
+      },
+    ];
+    startSpeechSegments(sampleSegments, 'sample');
+  };
+
+  const handleSelectVoiceURI = (voiceURI: string) => {
+    setSelectedVoiceURI(voiceURI);
+    safeStorage.set(VOICE_STORAGE_KEY, voiceURI);
+    if (speechPhase !== 'idle') {
+      setIsPlaying(false);
+      stopAllSpeechAndTransitions();
     }
   };
 
-  // Synchronized Autoplay + Speech Synthesis Orchestration Effect
+  const handleAdvanceFromContemplation = () => {
+    if (!activeEvent) {
+      setIsPlaying(false);
+      stopAllSpeechAndTransitions();
+      return;
+    }
+    const currentIndex = events.findIndex(e => e.id === activeEvent.id);
+    if (currentIndex !== -1 && currentIndex < events.length - 1) {
+      stopAllSpeechAndTransitions();
+      setActiveEventId(events[currentIndex + 1].id);
+    } else {
+      setIsPlaying(false);
+      stopAllSpeechAndTransitions();
+    }
+  };
+
+  // Synchronized Autoplay + Speech Synthesis Orchestration Effect:
+  // Always reads station description followed by the full BT5 passage, then holds in contemplation until user clicks Dalej.
   useEffect(() => {
     if (!isPlaying) {
-      // In case we paused autoplay, make sure we cancel any running voice reading too
       if (isAutoplaySpeechSynced) {
         stopAllSpeechAndTransitions();
       }
@@ -234,25 +319,21 @@ export default function App() {
     }
 
     if (isAutoplaySpeechSynced && ttsAvailable && activeEvent) {
-      const textToRead = `${activeEvent.name}. ${activeEvent.desc}. Kontekst: ${activeEvent.fullDesc}`;
-
-      const onSpeechEnd = () => {
-        transitionTimeoutRef.current = setTimeout(() => {
-          const currentIndex = events.findIndex(e => e.id === activeEvent.id);
-          if (currentIndex < events.length - 1) {
-            setActiveEventId(events[currentIndex + 1].id);
-          } else {
-            setActiveEventId(events[0].id); // Loop back
-          }
-        }, 1500);
-      };
-
-      startSpeech(textToRead, onSpeechEnd);
+      const segments = buildGuidedStationSegments(activeEvent);
+      startSpeechSegments(segments, 'guided', () => {
+        setSpeechPhase('contemplating');
+        setSpeechSource('guided');
+      });
     }
 
     return () => {
+      if (pauseTimeoutRef.current) {
+        clearTimeout(pauseTimeoutRef.current);
+        pauseTimeoutRef.current = null;
+      }
       if (transitionTimeoutRef.current) {
         clearTimeout(transitionTimeoutRef.current);
+        transitionTimeoutRef.current = null;
       }
     };
   }, [isPlaying, isAutoplaySpeechSynced, ttsAvailable, activeEventId, activeJourneyId, activeJourney.id, events, activeEvent]);
@@ -452,7 +533,7 @@ export default function App() {
             isPlayingSpeech={isPlayingSpeech}
             speechSource={speechSource}
             ttsAvailable={ttsAvailable}
-            handleToggleSpeech={handleToggleSpeech}
+            onToggleSectionSpeech={handleToggleSectionSpeech}
             onOpenTutorial={() => setIsTutorialOpen(true)}
           />
         </div>
@@ -548,7 +629,7 @@ export default function App() {
                   
                   {/* Voice Reader Button */}
                   <button
-                    onClick={() => handleToggleSpeech(`${activeEvent.name}. ${activeEvent.desc}. Kontekst: ${activeEvent.fullDesc}`, 'summary')}
+                    onClick={() => handleToggleSectionSpeech('summary')}
                     disabled={!ttsAvailable}
                     className={`p-1.5 rounded-lg border ml-1 transition-colors ${
                       !ttsAvailable
@@ -606,7 +687,14 @@ export default function App() {
         isAutoplaySpeechSynced={isAutoplaySpeechSynced}
         setIsAutoplaySpeechSynced={setIsAutoplaySpeechSynced}
         isPlayingSpeech={isPlayingSpeech}
+        speechSource={speechSource}
+        isContemplating={isContemplating}
+        onAdvanceFromContemplation={handleAdvanceFromContemplation}
         ttsAvailable={ttsAvailable}
+        polishVoices={polishVoices}
+        selectedVoiceURI={activePolishVoice?.voiceURI || selectedVoiceURI}
+        onSelectVoiceURI={handleSelectVoiceURI}
+        onToggleSampleSpeech={handleToggleSampleSpeech}
         stopAllSpeechAndTransitions={stopAllSpeechAndTransitions}
       />
 

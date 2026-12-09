@@ -82,15 +82,15 @@ export default function TutorialDialog({ onClose }: TutorialDialogProps) {
       ]
     },
     {
-      title: "Krok 4: Lektor i Autoodtwarzanie",
-      subtitle: "Multimedialny asystent głosu i ruchu",
-      description: "Jeśli wolisz słuchać opisów bez ciągłego klikania, aplikacja oferuje obsługę lektora oraz automatyczne przewijanie kolejnych stacji.",
+      title: "Krok 4: Lektor i Kontemplacja",
+      subtitle: "Spokojne czytanie i chwila ciszy przy każdej stacji",
+      description: "Lektor czyta opisy oraz fragmenty Biblii Tysiąclecia spokojnym rytmem z naturalnymi przerwami, dając czas na skupienie i refleksję.",
       icon: Volume2,
       color: "text-sky-700 bg-sky-50 border-sky-200",
       bulletPoints: [
-        "Kliknij przycisk „Odtwórz” przy sekcji Streszczenie na panelu bocznym (lub ikonę lektora na karcie mobilnej), aby usłyszeć lektora; przycisk „Zatrzymaj” przerywa odtwarzanie.",
-        "Włącz przycisk „Autoodtwarzanie” na dolnym pasku, by trasa przewijała się samoczynnie.",
-        "Zaznacz „Czytaj automatycznie (lektor)”, aby po zakończeniu wypowiedzi lektora automatycznie przejść do kolejnej stacji."
+        "Kliknij „Odtwórz” przy Streszczeniu lub „Czytaj” przy Tekście biblijnym, aby odsłuchać wybraną część stacji.",
+        "W ustawieniach odtwarzania na dolnym pasku możesz wybrać preferowany polski głos z urządzenia i odsłuchać jego próbkę.",
+        "Po włączeniu „Autoodtwarzania” wraz z „Czytaj automatycznie (lektor)” program odczyta opis stacji oraz pełny tekst biblijny, po czym zatrzyma się w ciszy na kontemplację aż do kliknięcia „Dalej”."
       ]
     },
     {

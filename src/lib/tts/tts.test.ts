@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  listPolishVoices,
   pickPolishVoice,
   stripMarkdown,
   ordinalPl,
@@ -8,6 +9,13 @@ import {
   applyPronunciations,
   resolveNarrationSource,
   prepareSpeechText,
+  expandPolishAbbreviations,
+  buildSummarySpeechSegments,
+  buildBiblicalSpeechSegments,
+  buildGuidedStationSegments,
+  DIGNIFIED_PAUSES_MS,
+  DIGNIFIED_SPEECH_RATE,
+  DIGNIFIED_SPEECH_PITCH,
   BT_BOOK_NAMES,
 } from './index';
 
@@ -220,5 +228,67 @@ describe('applyPronunciations & resolveNarrationSource & prepareSpeechText', () 
     expect(prepared).toContain('Stacja 1.');
     expect(prepared).toContain('Księga Rodzaju, rozdział drugi, wiersz jedenasty');
     expect(prepared).not.toContain('**');
+  });
+});
+
+describe('Dignified prosody & voice selection', () => {
+  it('listPolishVoices zwraca posortowane polskie głosy i pickPolishVoice uwzględnia wybrany głos', () => {
+    const paul = makeVoice('pl-PL', 'Paulina', false);
+    const zosia = makeVoice('pl-PL', 'Zosia', true);
+    const en = makeVoice('en-US', 'Samantha', true);
+
+    const list = listPolishVoices([en, paul, zosia]);
+    expect(list.map((v) => v.name)).toEqual(['Zosia', 'Paulina']);
+    expect(pickPolishVoice([en, paul, zosia], 'Paulina')?.name).toBe('Paulina');
+    expect(pickPolishVoice([en, paul, zosia], 'Nieistniejący')?.name).toBe('Zosia');
+    expect(DIGNIFIED_SPEECH_RATE).toBeLessThan(1);
+    expect(DIGNIFIED_SPEECH_PITCH).toBeLessThanOrEqual(1);
+  });
+
+  it('expandPolishAbbreviations rozwija skróty z poszanowaniem odmiany i usuwa odsyłacze przypisów', () => {
+    const input =
+      'Misja św. Pawła oraz św. Paweł w I w. n.e., ok. 586 r. p.n.e., m.in. w Antiochii (patrz: przyp. do w. 3).';
+    const out = expandPolishAbbreviations(input);
+    expect(out).toContain('świętego Pawła');
+    expect(out).toContain('święty Paweł');
+    expect(out).toContain('pierwszego wieku naszej ery');
+    expect(out).toContain('około 586 roku przed naszą erą');
+    expect(out).toContain('między innymi');
+    expect(out).not.toContain('patrz:');
+  });
+
+  it('buildBiblicalSpeechSegments usuwa numery wersetów, zapowiada księgi (w tym z cyfrą) i dodaje pauzy', () => {
+    const multiText =
+      '**1 Mch 1, 1-2**\n**1** Aleksander podbił kraje.\n\n**Ps 122, 1**\n**1** Uradowałem się.';
+    const segs = buildBiblicalSpeechSegments('1 Mch 1, 1-2; Ps 122, 1', multiText);
+
+    expect(segs[0].text).toContain('Czytanie: Pierwsza Księga Machabejska');
+    expect(segs[0].pauseAfterMs).toBe(DIGNIFIED_PAUSES_MS.refAnnouncement);
+    expect(segs[1].text).toBe('Aleksander podbił kraje.');
+    expect(segs[1].pauseAfterMs).toBe(DIGNIFIED_PAUSES_MS.scriptureBlock);
+    expect(segs[2].text).toContain('Czytanie: Księga Psalmów');
+    expect(segs[3].text).toBe('Uradowałem się.');
+  });
+
+  it('buildGuidedStationSegments łączy opis stacji, pauzę kontemplacyjną i pełny tekst biblijny', () => {
+    const segs = buildGuidedStationSegments({
+      name: 'Jerozolima',
+      desc: 'Stolica pokoju.',
+      fullDesc: 'Pierwsze zdanie. Drugie zdanie.\n\nDrugi akapit.',
+      bibleRef: 'Ps 122, 1',
+      biblicalText: '**1** Uradowałem się.',
+    });
+
+    const leadIdx = segs.findIndex((s) => s.text.includes('Drugi akapit.'));
+    expect(leadIdx).toBeGreaterThan(0);
+    expect(segs[leadIdx].pauseAfterMs).toBe(DIGNIFIED_PAUSES_MS.scriptureLeadIn);
+    expect(segs[leadIdx + 1].text).toContain('Czytanie: Księga Psalmów');
+    expect(segs[segs.length - 1].text).toBe('Uradowałem się.');
+  });
+
+  it('buildSummarySpeechSegments przypisuje dłuższą pauzę po tytule stacji', () => {
+    const segs = buildSummarySpeechSegments('Betlejem', 'Narodziny Jezusa.', 'Kontekst.');
+    expect(segs[0].pauseAfterMs).toBe(DIGNIFIED_PAUSES_MS.title);
+    expect(segs.length).toBe(3);
   });
 });

@@ -35,9 +35,9 @@ interface SidebarProps {
   activeJourney: Journey;
   onChangeJourney: (journeyId: string) => void;
   isPlayingSpeech: boolean;
-  speechSource: 'summary' | 'biblicalText' | null;
+  speechSource: 'summary' | 'biblicalText' | 'guided' | 'sample' | null;
   ttsAvailable: boolean;
-  handleToggleSpeech: (text: string, source?: 'summary' | 'biblicalText') => void;
+  onToggleSectionSpeech: (source: 'summary' | 'biblicalText') => void;
   onOpenTutorial: () => void;
 }
 
@@ -96,7 +96,7 @@ export default function Sidebar({
   isPlayingSpeech,
   speechSource,
   ttsAvailable,
-  handleToggleSpeech,
+  onToggleSectionSpeech,
   onOpenTutorial
 }: SidebarProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -429,7 +429,7 @@ export default function Sidebar({
                     <span>Streszczenie</span>
                   </div>
                   <button
-                    onClick={() => handleToggleSpeech(`${activeEvent.name}. ${activeEvent.desc}. Kontekst: ${activeEvent.fullDesc}`, 'summary')}
+                    onClick={() => onToggleSectionSpeech('summary')}
                     disabled={!ttsAvailable}
                     className={`flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold font-mono border transition-all whitespace-nowrap shrink-0 ${
                       !ttsAvailable
@@ -516,12 +516,7 @@ export default function Sidebar({
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
-                        onClick={() =>
-                          handleToggleSpeech(
-                            activeEvent.biblicalText.replace(/\*\*\d+[a-z]?\*\*\s*/g, ''),
-                            'biblicalText'
-                          )
-                        }
+                        onClick={() => onToggleSectionSpeech('biblicalText')}
                         disabled={!ttsAvailable}
                         className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold font-mono border transition-all whitespace-nowrap shrink-0 ${
                           !ttsAvailable

@@ -2,12 +2,27 @@ import { stripMarkdown } from './stripMarkdown';
 import { expandScriptureRefs } from './scriptureRefs';
 import { applyPronunciations } from './ttsPronunciations';
 
-export { pickPolishVoice, subscribePolishVoice } from './voices';
+export {
+  listPolishVoices,
+  pickPolishVoice,
+  subscribePolishVoice,
+  subscribePolishVoices,
+} from './voices';
 export { stripMarkdown } from './stripMarkdown';
 export { ordinalPl } from './ordinalPl';
 export { BT_BOOK_NAMES, expandScriptureRefs } from './scriptureRefs';
 export { splitIntoChunks } from './chunker';
 export { ttsPronunciations, applyPronunciations } from './ttsPronunciations';
+export {
+  DIGNIFIED_SPEECH_RATE,
+  DIGNIFIED_SPEECH_PITCH,
+  DIGNIFIED_PAUSES_MS,
+  expandPolishAbbreviations,
+  buildSummarySpeechSegments,
+  buildBiblicalSpeechSegments,
+  buildGuidedStationSegments,
+  type SpeechSegment,
+} from './prosody';
 export {
   buildNarrationAudioUrl,
   checkAudioAvailable,

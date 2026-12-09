@@ -22,7 +22,14 @@ interface TimelineControlProps {
   isAutoplaySpeechSynced: boolean;
   setIsAutoplaySpeechSynced: (synced: boolean) => void;
   isPlayingSpeech: boolean;
+  speechSource: 'summary' | 'biblicalText' | 'guided' | 'sample' | null;
+  isContemplating: boolean;
+  onAdvanceFromContemplation: () => void;
   ttsAvailable: boolean;
+  polishVoices: SpeechSynthesisVoice[];
+  selectedVoiceURI: string;
+  onSelectVoiceURI: (voiceURI: string) => void;
+  onToggleSampleSpeech: () => void;
   stopAllSpeechAndTransitions: () => void;
 }
 
@@ -35,7 +42,14 @@ export default function TimelineControl({
   isAutoplaySpeechSynced,
   setIsAutoplaySpeechSynced,
   isPlayingSpeech,
+  speechSource,
+  isContemplating,
+  onAdvanceFromContemplation,
   ttsAvailable,
+  polishVoices,
+  selectedVoiceURI,
+  onSelectVoiceURI,
+  onToggleSampleSpeech,
   stopAllSpeechAndTransitions
 }: TimelineControlProps) {
   const [speedMs, setSpeedMs] = useState(4000);
@@ -129,6 +143,10 @@ export default function TimelineControl({
   };
 
   const handleNext = () => {
+    if (isContemplating) {
+      onAdvanceFromContemplation();
+      return;
+    }
     setIsPlaying(false);
     stopAllSpeechAndTransitions();
     if (activeEventId === null) {
@@ -163,6 +181,7 @@ export default function TimelineControl({
 
   const activeEvent = events.find(e => e.id === activeEventId) || null;
   const activeEventIndex = activeEventId !== null ? events.findIndex(e => e.id === activeEventId) : -1;
+  const isLastStation = activeEventIndex !== -1 && activeEventIndex >= events.length - 1;
   const progressRatio =
     activeEventIndex > 0 && events.length > 1
       ? activeEventIndex / (events.length - 1)
@@ -233,11 +252,23 @@ export default function TimelineControl({
           </button>
         </div>
 
-        {/* Mobile inline counter to keep mobile height compact */}
+        {/* Mobile inline counter or contemplation prompt */}
         <div className="flex items-center gap-2 pr-10 md:hidden">
-          <span className="text-xs font-mono text-[#6b6b52] font-semibold">
-            Krok {activeEventIndex !== -1 ? activeEventIndex + 1 : 0} z {events.length}
-          </span>
+          {isContemplating ? (
+            <button
+              type="button"
+              onClick={onAdvanceFromContemplation}
+              className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#a64d32] hover:bg-[#8f3e27] text-white text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer shadow-xs transition-colors"
+              id="timeline-contemplation-next-mobile"
+            >
+              <span>{isLastStation ? 'Zakończ' : 'Kontemplacja · Dalej'}</span>
+              {!isLastStation && <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />}
+            </button>
+          ) : (
+            <span className="text-xs font-mono text-[#6b6b52] font-semibold">
+              Krok {activeEventIndex !== -1 ? activeEventIndex + 1 : 0} z {events.length}
+            </span>
+          )}
         </div>
       </div>
 
@@ -255,8 +286,26 @@ export default function TimelineControl({
               </span>
             )}
           </div>
-          <div className="hidden md:block text-xs font-mono shrink-0 text-[#6b6b52]">
-            Krok {activeEventIndex !== -1 ? activeEventIndex + 1 : 0} z {events.length}
+          <div className="hidden md:flex items-center gap-2 shrink-0">
+            {isContemplating && (
+              <div className="flex items-center gap-2" role="status">
+                <span className="text-xs font-serif italic text-[#a64d32] whitespace-nowrap">
+                  Czas na kontemplację
+                </span>
+                <button
+                  type="button"
+                  onClick={onAdvanceFromContemplation}
+                  className="flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#a64d32] hover:bg-[#8f3e27] text-white text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer shadow-xs transition-colors"
+                  id="timeline-contemplation-next"
+                >
+                  <span>{isLastStation ? 'Zakończ' : 'Dalej'}</span>
+                  {!isLastStation && <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />}
+                </button>
+              </div>
+            )}
+            <span className="text-xs font-mono text-[#6b6b52]">
+              Krok {activeEventIndex !== -1 ? activeEventIndex + 1 : 0} z {events.length}
+            </span>
           </div>
         </div>
 
@@ -377,26 +426,71 @@ export default function TimelineControl({
               />
               <label
                 htmlFor="sync-speech-autoplay"
-                className={`text-xs font-semibold text-[#2a2a1e] font-sans select-none flex items-center gap-1.5 leading-snug ${
+                className={`text-xs font-semibold text-[#2a2a1e] font-sans select-none flex flex-col gap-0.5 leading-snug ${
                   ttsAvailable ? 'cursor-pointer' : 'cursor-not-allowed text-[#6b6b52]'
                 }`}
               >
-                {isPlayingSpeech ? (
-                  <VolumeX className="w-4 h-4 text-[#a64d32] animate-pulse shrink-0" aria-hidden="true" />
-                ) : (
-                  <Volume2 className="w-4 h-4 text-[#5a5a40] shrink-0" aria-hidden="true" />
-                )}
-                <span>
-                  {ttsAvailable ? 'Czytaj automatycznie (lektor)' : 'Brak polskiego głosu na tym urządzeniu'}
+                <span className="flex items-center gap-1.5">
+                  {isPlayingSpeech ? (
+                    <VolumeX className="w-4 h-4 text-[#a64d32] shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Volume2 className="w-4 h-4 text-[#5a5a40] shrink-0" aria-hidden="true" />
+                  )}
+                  <span>
+                    {ttsAvailable ? 'Czytaj automatycznie (lektor)' : 'Brak polskiego głosu na tym urządzeniu'}
+                  </span>
                 </span>
+                {ttsAvailable && (
+                  <span className="text-[11px] font-normal text-[#6b6b52]">
+                    Czyta stację i pełny tekst biblijny, po czym czeka na Dalej.
+                  </span>
+                )}
               </label>
             </div>
+
+            {/* Voice Selection (Polish system voices) */}
+            {ttsAvailable && polishVoices.length > 0 && (
+              <div className="p-2 rounded-lg border border-[#e5e5d1] bg-white space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="timeline-voice-select"
+                    className="text-xs font-bold text-[#6b6b52] font-mono"
+                  >
+                    Głos lektora:
+                  </label>
+                  <button
+                    type="button"
+                    onClick={onToggleSampleSpeech}
+                    className={`px-2 py-0.5 rounded border text-xs font-bold font-mono transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      isPlayingSpeech && speechSource === 'sample'
+                        ? 'bg-[#a64d32] text-white border-transparent'
+                        : 'bg-[#fcfbf7] text-[#5a5a40] border-[#e5e5d1] hover:bg-[#f2f0e9]'
+                    }`}
+                    id="timeline-voice-sample-btn"
+                  >
+                    {isPlayingSpeech && speechSource === 'sample' ? 'Zatrzymaj' : 'Próbka'}
+                  </button>
+                </div>
+                <select
+                  id="timeline-voice-select"
+                  value={selectedVoiceURI}
+                  onChange={(e) => onSelectVoiceURI(e.target.value)}
+                  className="w-full bg-white border border-[#e5e5d1] rounded px-2 py-1 text-xs font-semibold text-[#2a2a1e] focus:outline-none focus:ring-1 focus:ring-[#5a5a40] cursor-pointer truncate"
+                >
+                  {polishVoices.map((voice) => (
+                    <option key={voice.voiceURI} value={voice.voiceURI}>
+                      {voice.name} {voice.localService ? '(lokalny)' : '(sieciowy)'}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {/* Speed selection */}
             <div
               className={`flex items-center justify-between gap-2 p-2 rounded-lg border transition-all ${
                 isAutoplaySpeechSynced
-                  ? 'bg-[#f2f0e9]/60 border-[#e5e5d1]/50 opacity-75'
+                  ? 'bg-[#f2f0e9]/60 border-[#e5e5d1]/50'
                   : 'bg-white border-[#e5e5d1]'
               }`}
             >
@@ -405,11 +499,11 @@ export default function TimelineControl({
                 className="flex items-center gap-1.5 text-xs font-bold text-[#6b6b52] font-mono shrink-0"
               >
                 <Timer className="w-3.5 h-3.5 text-[#5a5a40]" aria-hidden="true" />
-                <span>{isAutoplaySpeechSynced ? 'Czas:' : 'Pauza:'}</span>
+                <span>{isAutoplaySpeechSynced ? 'Przejście:' : 'Pauza:'}</span>
               </label>
               {isAutoplaySpeechSynced ? (
-                <span className="text-xs font-bold text-[#a64d32] font-serif">
-                  Długość lektora
+                <span className="text-xs font-bold text-[#a64d32] font-serif text-right">
+                  Po kliknięciu Dalej
                 </span>
               ) : (
                 <select
