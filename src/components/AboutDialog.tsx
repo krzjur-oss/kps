@@ -8,14 +8,17 @@ import {
   Award, 
   Scale, 
   Heart,
-  FileText
+  FileText,
+  User,
+  Mail,
+  GraduationCap
 } from 'lucide-react';
 
 interface AboutDialogProps {
   onClose: () => void;
 }
 
-type TabType = 'about' | 'updates' | 'terms' | 'license';
+type TabType = 'about' | 'author' | 'updates' | 'terms' | 'license';
 
 export default function AboutDialog({ onClose }: AboutDialogProps) {
   const [activeTab, setActiveTab] = useState<TabType>('about');
@@ -25,6 +28,7 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
 
   const tabs: { id: TabType; label: string; icon: any }[] = [
     { id: 'about', label: 'O programie', icon: BookOpen },
+    { id: 'author', label: 'Autor i Kontakt', icon: User },
     { id: 'updates', label: 'Aktualizacje', icon: RefreshCw },
     { id: 'terms', label: 'Regulamin', icon: FileText },
     { id: 'license', label: 'Licencja', icon: ShieldCheck },
@@ -138,6 +142,64 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
               </div>
             )}
 
+            {/* TAB 2: Author & Contact */}
+            {activeTab === 'author' && (
+              <div className="space-y-5 animate-fade-in">
+                <div className="flex items-center gap-4 pb-4 border-b border-[#e5e5d1]">
+                  <div
+                    className="w-12 h-12 rounded-lg bg-parchment-900 text-[#fdfbf7] flex items-center justify-center font-serif text-base font-bold tracking-wider flex-none shadow-sm"
+                    aria-hidden="true"
+                  >
+                    KJ
+                  </div>
+                  <div>
+                    <h3 className="font-serif text-xl font-bold text-[#2a2a1e]">
+                      mgr Krzysztof Jureczek
+                    </h3>
+                    <p className="text-xs font-medium text-[#5a5a40] mt-0.5">
+                      Autor projektu · Teolog i katecheta
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-4 bg-[#f4f2ea]/60 rounded-lg border border-[#e5e5d1] space-y-2.5">
+                  <h4 className="text-xs uppercase tracking-wider font-bold text-[#2a2a1e] flex items-center gap-1.5 border-b border-[#e5e5d1] pb-1.5">
+                    <GraduationCap className="w-3.5 h-3.5 text-[#a64d32]" aria-hidden="true" />
+                    Wykształcenie i doświadczenie pedagogiczne
+                  </h4>
+                  <p className="text-sm leading-relaxed text-[#4a4a35] font-serif">
+                    W <strong>2009 roku</strong> ukończył studia magisterskie na kierunku <strong>Teologia katechetyczno-pastoralna</strong> na <strong>Uniwersytecie Opolskim</strong>.
+                  </p>
+                  <p className="text-sm leading-relaxed text-[#4a4a35]">
+                    Od tamtego czasu nieprzerwanie realizuje swoją misję dydaktyczną i wychowawczą jako nauczyciel na wszystkich poziomach edukacji: w <strong>przedszkolach</strong>, <strong>szkołach podstawowych</strong>, <strong>gimnazjach</strong>, <strong>liceach</strong> oraz <strong>technikach</strong>.
+                  </p>
+                  <p className="text-xs leading-relaxed text-[#5a5a40]">
+                    Aplikacja „Krainy Pisma Świętego” została pomyślana jako narzędzie wspierające katechezę, lekcje religii i indywidualną lekturę Pisma Świętego w kontekście geografii i historii zbawienia.
+                  </p>
+                </div>
+
+                <div className="p-4 bg-[#fcfbf7] rounded-lg border border-[#e5e5d1] space-y-2.5">
+                  <h4 className="text-xs uppercase tracking-wider font-bold text-[#2a2a1e] flex items-center gap-1.5 border-b border-[#e5e5d1] pb-1.5">
+                    <Mail className="w-3.5 h-3.5 text-[#a64d32]" aria-hidden="true" />
+                    Kontakt z autorem
+                  </h4>
+                  <p className="text-xs leading-relaxed text-[#5a5a40]">
+                    W sprawach uwag merytorycznych, propozycji rozwoju programu lub pytań dotyczących projektu można skontaktować się bezpośrednio drogą elektroniczną:
+                  </p>
+                  <div className="pt-0.5">
+                    <a
+                      href="mailto:kjureczek@proton.me"
+                      aria-label="Wyślij wiadomość e-mail do autora: kjureczek@proton.me"
+                      className="inline-flex items-center gap-2 text-sm font-mono font-semibold text-[#a64d32] hover:text-[#2a2a1e] underline underline-offset-4 transition-colors"
+                    >
+                      <Mail className="w-4 h-4 flex-none" aria-hidden="true" />
+                      <span>kjureczek@proton.me</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* TAB 3: Updates */}
             {activeTab === 'updates' && (
               <div className="space-y-4 animate-fade-in">
@@ -146,12 +208,40 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   Historia Wersji i Rozwoju
                 </div>
                 <div className="space-y-4 mt-2">
-                  {/* Wersja 1.23.0 */}
+                  {/* Wersja 1.25.0 */}
                   <div className="relative pl-5 border-l-2 border-[#a64d32] space-y-1">
                     <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#a64d32]"></span>
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-[#a64d32]">Wersja {__APP_VERSION__} (Aktualna)</span>
                       <span className="text-xs bg-parchment-200 px-1.5 py-0.5 rounded text-[#5a5a40] font-mono">Bieżąca</span>
+                    </div>
+                    <h4 className="text-xs font-bold text-[#2a2a1e]">Informacje o Autorze, Kontakt i Prawa Autorskie</h4>
+                    <p className="text-xs text-[#5a5a40] leading-relaxed">
+                      • <strong>Nowa zakładka „Autor i Kontakt”:</strong> W oknie <em>O programie</em> dodano dedykowaną zakładkę z biogramem autora projektu (mgr Krzysztof Jureczek – Teologia katechetyczno-pastoralna na Uniwersytecie Opolskim, nauczanie na wszystkich szczeblach edukacji od 2009 roku).<br/>
+                      • <strong>Bezpośredni kontakt e-mail:</strong> Udostępniono klikalny adres kontaktowy autora (<code className="font-mono text-[#a64d32]">kjureczek@proton.me</code>) otwierający domyślny program pocztowy.<br/>
+                      • <strong>Aktualizacja zapisu praw autorskich:</strong> Uzupełniono notę o prawach autorskich w zakładce <em>Licencja</em> o imię i nazwisko autora.
+                    </p>
+                  </div>
+
+                  {/* Wersja 1.24.0 */}
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.24.0</span>
+                    </div>
+                    <h4 className="text-xs font-bold text-[#2a2a1e]">Dostojny Lektor, Wybór Głosu i Tryb Kontemplacji</h4>
+                    <p className="text-xs text-[#5a5a40] leading-relaxed">
+                      • <strong>Spokojne tempo i naturalne przerwy oddechowe:</strong> Nadano lektorowi stałe, spokojniejsze tempo czytania z wyważonymi pauzami po tytułach, zdaniach, akapitach i przed Słowem Bożym; numery wersetów nie są odczytywane na głos, a skróty (<em>św.</em>, <em>p.n.e.</em>, <em>ok.</em>, <em>m.in.</em>) rozwijane są do pełnych polskich słów.<br/>
+                      • <strong>Pełne czytanie stacji i zatrzymanie na kontemplację:</strong> W trybie automatycznego zwiedzania z lektorem program odczytuje kolejno opis stacji oraz cały fragment Biblii Tysiąclecia (wyd. V), po czym zatrzymuje się w ciszy aż do kliknięcia <strong>Dalej</strong>.<br/>
+                      • <strong>Wybór polskiego głosu i odsłuch próbki:</strong> W ustawieniach odtwarzania na dolnym pasku dodano listę polskich głosów systemowych (zapamiętywaną między sesjami) z przyciskiem <em>Próbka</em> oraz zaktualizowano przewodnik po aplikacji.
+                    </p>
+                  </div>
+
+                  {/* Wersja 1.23.0 */}
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.23.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Pełny Tekst Biblii Tysiąclecia (wyd. V) i Zgodność Cytatów</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
@@ -529,7 +619,7 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                 </div>
 
                 <p className="text-xs text-[#6b6b52] font-sans text-center pt-2">
-                  Copyright © 2026 Krainy Pisma Świętego. Wszystkie prawa zastrzeżone.
+                  Copyright © 2026 mgr Krzysztof Jureczek · Krainy Pisma Świętego. Wszystkie prawa zastrzeżone.
                 </p>
               </div>
             )}
