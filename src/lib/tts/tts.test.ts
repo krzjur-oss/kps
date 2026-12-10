@@ -7,7 +7,6 @@ import {
   expandScriptureRefs,
   splitIntoChunks,
   applyPronunciations,
-  resolveNarrationSource,
   prepareSpeechText,
   expandPolishAbbreviations,
   buildSummarySpeechSegments,
@@ -197,26 +196,12 @@ describe('splitIntoChunks', () => {
   });
 });
 
-describe('applyPronunciations & resolveNarrationSource & prepareSpeechText', () => {
+describe('applyPronunciations & prepareSpeechText', () => {
   it('podmienia terminy według słownika wymowy i domyślnie nic nie psuje', () => {
     expect(applyPronunciations('Ur chaldejskie')).toBe('Ur chaldejskie');
     expect(applyPronunciations('Wizytacja w Beer-Szeba', { 'Beer-Szeba': 'Ber-Szeba' })).toBe(
       'Wizytacja w Ber-Szeba'
     );
-  });
-
-  it('zwraca tryb tts gdy brak nagrania audio w manifeście', async () => {
-    const source = await resolveNarrationSource('intro', 1, 'Tekst testowy', {});
-    expect(source.mode).toBe('tts');
-    expect(source.text).toBe('Tekst testowy');
-  });
-
-  it('zwraca tryb audio gdy nagranie istnieje w manifeście', async () => {
-    const source = await resolveNarrationSource('intro', 1, 'Tekst testowy', {
-      '/audio/intro/1.mp3': true,
-    });
-    expect(source.mode).toBe('audio');
-    expect(source.audioUrl).toBe('/audio/intro/1.mp3');
   });
 
   it('prepareSpeechText łączy stripMarkdown i expandScriptureRefs', () => {

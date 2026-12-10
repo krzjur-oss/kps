@@ -33,6 +33,7 @@ export default function App() {
   const [mobileView, setMobileView] = useState<'map' | 'info'>('map');
   const [journeyError, setJourneyError] = useState<string | null>(null);
   const loadedJourneyRef = useRef<Journey>(introJourney);
+  const revertingFromErrorRef = useRef(false);
 
   const didInitDialogsRef = useRef(false);
 
@@ -71,7 +72,11 @@ export default function App() {
     loadJourney(activeJourneyId)
       .then(journey => {
         if (!isCancelled) {
-          setJourneyError(null);
+          if (revertingFromErrorRef.current) {
+            revertingFromErrorRef.current = false;
+          } else {
+            setJourneyError(null);
+          }
           const isDifferentJourney = loadedJourneyRef.current.id !== journey.id;
           loadedJourneyRef.current = journey;
           setActiveJourney(journey);
@@ -84,6 +89,7 @@ export default function App() {
       .catch(err => {
         if (!isCancelled) {
           console.error('Błąd wczytywania trasy:', err);
+          revertingFromErrorRef.current = true;
           setJourneyError('Nie udało się wczytać trasy — sprawdź połączenie');
           setActiveJourneyId(loadedJourneyRef.current.id);
         }
@@ -356,6 +362,7 @@ export default function App() {
   const handleSelectJourney = (journeyId: string) => {
     setIsPlaying(false);
     stopAllSpeechAndTransitions();
+    revertingFromErrorRef.current = false;
     setJourneyError(null);
     setActiveJourneyId(journeyId);
     setMobileView('map'); // switch back to map so they view the new journey maps instantly

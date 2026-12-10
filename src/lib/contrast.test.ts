@@ -11,6 +11,14 @@ describe('Kontrast WCAG i spójność listy tras', () => {
     expect(getContrastRatio('#6b6b52', '#ffffff')).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('akcenty #a64d32 i #5a5a40 oraz stany przycisków spełniają WCAG AA (>= 4.5:1)', () => {
+    expect(getContrastRatio('#a64d32', '#ffffff')).toBeGreaterThanOrEqual(4.5);
+    expect(getContrastRatio('#a64d32', '#f2f0e9')).toBeGreaterThanOrEqual(4.5);
+    expect(getContrastRatio('#ffffff', '#a64d32')).toBeGreaterThanOrEqual(4.5);
+    expect(getContrastRatio('#5a5a40', '#e4e3d9')).toBeGreaterThanOrEqual(4.5);
+    expect(getContrastRatio('#ffffff', '#5a5a40')).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('akcenty w ciemnym nagłówku spełniają WCAG AA (>= 4.5:1) na tle #2a2a1e', () => {
     expect(getContrastRatio('#e8a890', '#2a2a1e')).toBeGreaterThanOrEqual(4.5);
     expect(getContrastRatio('#dcdcd0', '#2a2a1e')).toBeGreaterThanOrEqual(4.5);

@@ -76,14 +76,19 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
         <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
           
           {/* Tab buttons (Left column on desktop, scrolling row on mobile) */}
-          <nav className="flex-none bg-[#f4f2ea] border-b md:border-b-0 md:border-r border-[#e5e5d1] flex md:flex-col overflow-x-auto md:overflow-y-auto md:w-52 scrollbar-none">
-            <div className="flex md:flex-col p-2 md:p-3 space-x-1 md:space-x-0 md:space-y-1.5 w-full">
+          <nav className="flex-none bg-[#f4f2ea] border-b md:border-b-0 md:border-r border-[#e5e5d1] flex md:flex-col overflow-x-auto md:overflow-y-auto md:w-52 scrollbar-none" aria-label="Zakładki informacji o programie">
+            <div className="flex md:flex-col p-2 md:p-3 space-x-1 md:space-x-0 md:space-y-1.5 w-full" role="tablist">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
                 return (
                   <button
                     key={tab.id}
+                    type="button"
+                    role="tab"
+                    id={`about-tab-${tab.id}`}
+                    aria-selected={isActive}
+                    aria-controls="about-tab-content"
                     onClick={() => setActiveTab(tab.id)}
                     className={`flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg border transition-all whitespace-nowrap cursor-pointer text-left w-full
                       ${isActive 
@@ -100,7 +105,7 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
           </nav>
 
           {/* Tab Content Panel */}
-          <div className="flex-1 overflow-y-auto p-6 md:p-8 bg-white" id="about-tab-content">
+          <div className="flex-1 overflow-y-auto p-6 md:p-8 bg-white" id="about-tab-content" role="tabpanel" aria-labelledby={`about-tab-${activeTab}`}>
             
             {/* TABS CONTROLLER CONTAINER */}
             
@@ -208,12 +213,26 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   Historia Wersji i Rozwoju
                 </div>
                 <div className="space-y-4 mt-2">
-                  {/* Wersja 1.25.0 */}
+                  {/* Wersja 1.26.0 */}
                   <div className="relative pl-5 border-l-2 border-[#a64d32] space-y-1">
                     <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#a64d32]"></span>
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-[#a64d32]">Wersja {__APP_VERSION__} (Aktualna)</span>
                       <span className="text-xs bg-parchment-200 px-1.5 py-0.5 rounded text-[#5a5a40] font-mono">Bieżąca</span>
+                    </div>
+                    <h4 className="text-xs font-bold text-[#2a2a1e]">Stabilizacja Mapy, Walidacja Danych, Quiz i Dostępność</h4>
+                    <p className="text-xs text-[#5a5a40] leading-relaxed">
+                      • <strong>Stabilizacja mapy i sygnalizacja błędów kafli:</strong> Oparto cykl życia mapy Leaflet wyłącznie na publicznym API, dodano baner ostrzegawczy przy problemach z pobieraniem kafelków (z przyciskiem <em>Ponów</em> i powrotem na warstwę <em>Karta</em>) oraz doprecyzowano zasady offline PWA dla OpenStreetMap i Esri.<br/>
+                      • <strong>Walidator danych tras i obsługa błędów:</strong> Wprowadzono sprawdzanie spójności wszystkich 23 tras biblijnych (ID, współrzędne, okresy, chronologia) oraz poprawiono utrzymanie komunikatu błędu przy nieudanym wczytaniu trasy.<br/>
+                      • <strong>Quiz, dostępność i testy integracyjne:</strong> Przeniesiono tasowanie odpowiedzi miniquizu z <code className="font-mono">useMemo</code> do jawnego stanu, naprawiono utrzymanie fokusu w oknach dialogowych, wzmocniono atrybuty ARIA i kontrast WCAG AA oraz rozszerzono pakiet testów automatycznych (54 testy).
+                    </p>
+                  </div>
+
+                  {/* Wersja 1.25.0 */}
+                  <div className="relative pl-5 border-l-2 border-[#6b6b52] space-y-1">
+                    <span className="absolute -left-[6px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b6b52]"></span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-[#6b6b52]">Wersja 1.25.0</span>
                     </div>
                     <h4 className="text-xs font-bold text-[#2a2a1e]">Informacje o Autorze, Kontakt i Prawa Autorskie</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">

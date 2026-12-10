@@ -47,27 +47,6 @@ export function pickPolishVoice(
   return sorted[0] ?? null;
 }
 
-export function subscribePolishVoice(
-  onChange: (voice: SpeechSynthesisVoice | null, ttsAvailable: boolean) => void
-): () => void {
-  if (typeof window === 'undefined' || !window.speechSynthesis) {
-    onChange(null, false);
-    return () => {};
-  }
-
-  const update = () => {
-    const voice = pickPolishVoice();
-    onChange(voice, voice !== null);
-  };
-
-  update();
-  window.speechSynthesis.addEventListener?.('voiceschanged', update);
-
-  return () => {
-    window.speechSynthesis.removeEventListener?.('voiceschanged', update);
-  };
-}
-
 export function subscribePolishVoices(
   onChange: (voices: SpeechSynthesisVoice[], ttsAvailable: boolean) => void
 ): () => void {

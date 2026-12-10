@@ -1,9 +1,10 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import Markdown from 'react-markdown';
 import { JourneyEvent, Journey } from '../data/journeysData';
-import { quizQuestions } from '../data/quizData';
+import { quizQuestions, type QuizQuestion } from '../data/quizData';
 import { INTRO_JOURNEY_OPTION, JOURNEY_OPTION_GROUPS } from '../data/journeyOptions';
 import { getJourneyIcon } from '../lib/iconMap';
+import { shuffleQuizQuestions } from '../lib/quizUtils';
 import { 
   Search, 
   BookOpen, 
@@ -39,6 +40,7 @@ interface SidebarProps {
   ttsAvailable: boolean;
   onToggleSectionSpeech: (source: 'summary' | 'biblicalText') => void;
   onOpenTutorial: () => void;
+  quizRng?: () => number;
 }
 
 // Maps saved icon names from DB/Dataset to styled Lucide Components
@@ -97,7 +99,8 @@ export default function Sidebar({
   speechSource,
   ttsAvailable,
   onToggleSectionSpeech,
-  onOpenTutorial
+  onOpenTutorial,
+  quizRng
 }: SidebarProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isBibleTextExpanded, setIsBibleTextExpanded] = useState(false);
@@ -155,30 +158,22 @@ export default function Sidebar({
   const [selectedAnswerIndex, setSelectedAnswerIndex] = useState<number | null>(null);
   const [hasSubmittedAnswer, setHasSubmittedAnswer] = useState(false);
   const [quizScore, setQuizScore] = useState(0);
-  const [shuffleSeed, setShuffleSeed] = useState(0);
+  const [currentQuizQuestions, setCurrentQuizQuestions] = useState<QuizQuestion[]>([]);
 
-  const currentQuizQuestions = useMemo(() => {
-    const originalQuestions = quizQuestions[activeJourney.id] || [];
-    return originalQuestions.map(q => {
-      const originalOptions = q.options;
-      const correctOptionText = originalOptions[q.correctAnswerIndex];
-      
-      const shuffledOptions = [...originalOptions];
-      for (let i = shuffledOptions.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        const temp = shuffledOptions[i];
-        shuffledOptions[i] = shuffledOptions[j];
-        shuffledOptions[j] = temp;
-      }
-      
-      const newCorrectAnswerIndex = shuffledOptions.indexOf(correctOptionText);
-      return {
-        ...q,
-        options: shuffledOptions,
-        correctAnswerIndex: newCorrectAnswerIndex === -1 ? 0 : newCorrectAnswerIndex
-      };
-    });
-  }, [activeJourney.id, shuffleSeed]);
+  const rawQuizQuestions = useMemo(
+    () => quizQuestions[activeJourney.id] || [],
+    [activeJourney.id]
+  );
+
+  const startOrRestartQuiz = () => {
+    const shuffled = shuffleQuizQuestions(rawQuizQuestions, quizRng);
+    setCurrentQuizQuestions(shuffled);
+    setIsQuizActive(true);
+    setCurrentQuestionIndex(0);
+    setSelectedAnswerIndex(null);
+    setHasSubmittedAnswer(false);
+    setQuizScore(0);
+  };
 
   useEffect(() => {
     setIsQuizActive(false);
@@ -186,6 +181,7 @@ export default function Sidebar({
     setSelectedAnswerIndex(null);
     setHasSubmittedAnswer(false);
     setQuizScore(0);
+    setCurrentQuizQuestions([]);
   }, [activeJourney.id]);
 
   useEffect(() => {
@@ -594,15 +590,11 @@ export default function Sidebar({
               )}
 
               {/* Quick link to journey miniquiz if available */}
-              {currentQuizQuestions.length > 0 && (
+              {rawQuizQuestions.length > 0 && (
                 <button
+                  type="button"
                   onClick={() => {
-                    setIsQuizActive(true);
-                    setCurrentQuestionIndex(0);
-                    setSelectedAnswerIndex(null);
-                    setHasSubmittedAnswer(false);
-                    setQuizScore(0);
-                    setShuffleSeed(prev => prev + 1);
+                    startOrRestartQuiz();
                     setTimeout(() => {
                       quizSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }, 50);
@@ -611,7 +603,7 @@ export default function Sidebar({
                   id="sidebar-goto-quiz-btn"
                 >
                   <HelpCircle className="w-4 h-4" aria-hidden="true" />
-                  <span>Miniquiz tej trasy ({currentQuizQuestions.length})</span>
+                  <span>Miniquiz tej trasy ({rawQuizQuestions.length})</span>
                 </button>
               )}
 
@@ -662,11 +654,13 @@ export default function Sidebar({
           {/* Dynamic Filter tabs */}
           <div className="flex flex-wrap gap-1 p-1 bg-[#f2f0e9]/80 rounded-lg border border-[#e5e5d1]">
             <button
+              type="button"
               onClick={() => setFilterPeriod('all')}
+              aria-pressed={filterPeriod === 'all'}
               className={`flex-1 py-1 px-2.5 text-xs font-semibold rounded-md transition-all cursor-pointer text-center ${
                 filterPeriod === 'all' 
                   ? 'bg-[#5a5a40] text-white shadow-xs' 
-                  : 'text-[#6b6b52] hover:text-[#2a2a1e] hover:bg-[#f2f0e9]'
+                  : 'text-[#5a5a40] hover:text-[#2a2a1e] hover:bg-[#f2f0e9]'
               }`}
             >
               Wszystkie ({events.length})
@@ -679,18 +673,20 @@ export default function Sidebar({
                 ? 'bg-[#a64d32] text-white shadow-xs'
                 : p.id === 'podroz' || p.id === 'grecja' || p.id === 'powrot' || p.id === 'pizydia'
                 ? 'bg-[#5a5a40] text-white shadow-xs'
-                : 'bg-[#6b6b52] text-white shadow-xs';
+                : 'bg-[#5a5a40] text-white shadow-xs';
                 
               const inactiveClass = p.id === 'galilea' || p.id === 'cypr' || p.id === 'efez'
                 ? 'text-[#a64d32] bg-[#a64d32]/5 hover:bg-[#a64d32]/10'
                 : p.id === 'podroz' || p.id === 'grecja' || p.id === 'powrot' || p.id === 'pizydia'
                 ? 'text-[#5a5a40] bg-[#5a5a40]/5 hover:bg-[#5a5a40]/10'
-                : 'text-[#6b6b52] bg-[#6b6b52]/10 hover:bg-[#6b6b52]/20';
+                : 'text-[#5a5a40] bg-[#6b6b52]/10 hover:bg-[#6b6b52]/20';
 
               return (
                 <button
                   key={p.id}
+                  type="button"
                   onClick={() => setFilterPeriod(p.id)}
+                  aria-pressed={isSelected}
                   className={`py-1 px-2.5 text-xs font-semibold rounded-md transition-all cursor-pointer text-center ${
                     isSelected ? activeClass : inactiveClass
                   }`}
@@ -732,8 +728,12 @@ export default function Sidebar({
         {/* 3. Chronicle Event List or Interactive Quiz */}
         <div ref={quizSectionRef} className="space-y-3">
           <div className="flex items-center justify-between border-b border-[#e5e5d1]/60 pb-1.5">
-            <div className="flex gap-1 bg-[#f2f0e9] p-1 rounded-lg border border-[#e5e5d1]/50">
+            <div className="flex gap-1 bg-[#f2f0e9] p-1 rounded-lg border border-[#e5e5d1]/50" role="tablist" aria-label="Widok panelu bocznego">
               <button
+                type="button"
+                role="tab"
+                aria-selected={!isQuizActive}
+                id="sidebar-places-tab-btn"
                 onClick={() => setIsQuizActive(false)}
                 className={`text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded transition-all cursor-pointer select-none ${
                   !isQuizActive 
@@ -743,16 +743,13 @@ export default function Sidebar({
               >
                 Miejsca ({filteredEventsForList.length})
               </button>
-              {currentQuizQuestions.length > 0 && (
+              {rawQuizQuestions.length > 0 && (
                 <button
-                  onClick={() => {
-                    setIsQuizActive(true);
-                    setCurrentQuestionIndex(0);
-                    setSelectedAnswerIndex(null);
-                    setHasSubmittedAnswer(false);
-                    setQuizScore(0);
-                    setShuffleSeed(prev => prev + 1);
-                  }}
+                  type="button"
+                  role="tab"
+                  aria-selected={isQuizActive}
+                  id="sidebar-quiz-tab-btn"
+                  onClick={startOrRestartQuiz}
                   className={`text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded transition-all cursor-pointer select-none flex items-center gap-1 ${
                     isQuizActive 
                       ? 'bg-white text-[#a64d32] shadow-xs border border-[#e5e5d1]/10' 
@@ -760,7 +757,7 @@ export default function Sidebar({
                   }`}
                 >
                   <HelpCircle className="w-3.5 h-3.5 text-[#a64d32]" aria-hidden="true" />
-                  Miniquiz ({currentQuizQuestions.length})
+                  Miniquiz ({rawQuizQuestions.length})
                 </button>
               )}
             </div>
@@ -826,6 +823,8 @@ export default function Sidebar({
                       return (
                         <button
                           key={idx}
+                          type="button"
+                          aria-pressed={selectedAnswerIndex === idx}
                           onClick={() => {
                             if (!hasSubmittedAnswer) {
                               setSelectedAnswerIndex(idx);
@@ -856,6 +855,8 @@ export default function Sidebar({
                       </div>
 
                       <button
+                        type="button"
+                        id="sidebar-quiz-next-btn"
                         onClick={() => {
                           if (currentQuestionIndex + 1 < currentQuizQuestions.length) {
                             setCurrentQuestionIndex(prev => prev + 1);
@@ -872,6 +873,8 @@ export default function Sidebar({
                     </div>
                   ) : (
                     <button
+                      type="button"
+                      id="sidebar-quiz-submit-btn"
                       onClick={() => {
                         if (selectedAnswerIndex !== null) {
                           setHasSubmittedAnswer(true);
@@ -914,6 +917,8 @@ export default function Sidebar({
 
                   <div className="flex gap-2 pt-2">
                     <button
+                      type="button"
+                      id="sidebar-quiz-close-btn"
                       onClick={() => {
                         setIsQuizActive(false);
                       }}
@@ -922,13 +927,9 @@ export default function Sidebar({
                       Zamknij Quiz
                     </button>
                     <button
-                      onClick={() => {
-                        setCurrentQuestionIndex(0);
-                        setSelectedAnswerIndex(null);
-                        setHasSubmittedAnswer(false);
-                        setQuizScore(0);
-                        setShuffleSeed(prev => prev + 1);
-                      }}
+                      type="button"
+                      id="sidebar-quiz-restart-btn"
+                      onClick={startOrRestartQuiz}
                       className="flex-1 py-1.5 px-3 bg-[#a64d32] text-white text-xs font-bold rounded-lg hover:bg-[#8e381f] transition-all cursor-pointer flex items-center justify-center gap-1 select-none"
                     >
                       <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />

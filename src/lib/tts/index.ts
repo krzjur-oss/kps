@@ -5,7 +5,6 @@ import { applyPronunciations } from './ttsPronunciations';
 export {
   listPolishVoices,
   pickPolishVoice,
-  subscribePolishVoice,
   subscribePolishVoices,
 } from './voices';
 export { stripMarkdown } from './stripMarkdown';
@@ -23,13 +22,6 @@ export {
   buildGuidedStationSegments,
   type SpeechSegment,
 } from './prosody';
-export {
-  buildNarrationAudioUrl,
-  checkAudioAvailable,
-  resolveNarrationSource,
-  type NarrationMode,
-  type NarrationSource,
-} from './narrationSource';
 
 export function prepareSpeechText(name: string, desc: string, fullDesc: string): string {
   const raw = `${name}. ${desc}. Kontekst: ${fullDesc}`;

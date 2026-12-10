@@ -58,6 +58,7 @@ export default function TimelineControl({
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const nodeRefs = useRef<Record<number, HTMLButtonElement | null>>({});
   const settingsMenuRef = useRef<HTMLDivElement | null>(null);
+  const settingsButtonRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -77,6 +78,7 @@ export default function TimelineControl({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsSettingsOpen(false);
+        settingsButtonRef.current?.focus();
       }
     };
 
@@ -130,6 +132,7 @@ export default function TimelineControl({
   const handlePrev = () => {
     setIsPlaying(false);
     stopAllSpeechAndTransitions();
+    if (events.length === 0) return;
     if (activeEventId === null) {
       onSelectEvent(events[0].id);
       return;
@@ -149,6 +152,7 @@ export default function TimelineControl({
     }
     setIsPlaying(false);
     stopAllSpeechAndTransitions();
+    if (events.length === 0) return;
     if (activeEventId === null) {
       onSelectEvent(events[0].id);
       return;
@@ -162,6 +166,7 @@ export default function TimelineControl({
   };
 
   const handleTogglePlay = () => {
+    if (events.length === 0) return;
     if (activeEventId === null) {
       onSelectEvent(events[0].id);
     }
@@ -176,6 +181,7 @@ export default function TimelineControl({
   const handleReset = () => {
     setIsPlaying(false);
     stopAllSpeechAndTransitions();
+    if (events.length === 0) return;
     onSelectEvent(events[0].id);
   };
 
@@ -370,6 +376,7 @@ export default function TimelineControl({
         className="absolute top-1.5 right-3 md:static flex-none"
       >
         <button
+          ref={settingsButtonRef}
           type="button"
           onClick={() => setIsSettingsOpen(prev => !prev)}
           className={`relative w-8 h-8 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${

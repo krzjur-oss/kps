@@ -18,7 +18,7 @@ function normalizeBase(raw?: string): string {
   return `${withLeadingSlash.replace(/\/+$/, '')}/`;
 }
 
-// TODO(właściciel): W przypadku hostingu w podścieżce ustaw VITE_BASE_URL np. na '/atlas/' lub pozostaw './' (dla GitHub Pages ustawiane automatycznie w workflow).
+// Dla hostingu w podścieżce ustaw VITE_BASE_URL (np. '/krainy-pisma/'); domyślnie './' (GitHub Actions przekazuje base_path automatycznie).
 const APP_BASE = normalizeBase(process.env.VITE_BASE_URL);
 
 export default defineConfig(() => {
@@ -41,6 +41,7 @@ export default defineConfig(() => {
           'pwa-maskable-512x512.png',
         ],
         manifest: {
+          id: APP_BASE,
           name: 'Krainy Pisma Świętego — Interaktywny Atlas Biblijny',
           short_name: 'Krainy Pisma Świętego',
           description: 'Interaktywny atlas biblijny przedstawiający trasy i wydarzenia Starego i Nowego Testamentu.',
@@ -78,30 +79,19 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          cleanupOutdatedCaches: true,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
           runtimeCaching: [
             {
+              // Zgodnie z OSM Tile Usage Policy przechowujemy jedynie ograniczoną liczbę odwiedzonych kafli (brak masowego pobierania).
+              // Warstwa Esri World Imagery nie jest trwale cache'owana offline ze względu na ograniczenia licencyjne Esri.
               urlPattern: /^https:\/\/.*\.tile\.openstreetmap\.org\/.*/i,
               handler: 'CacheFirst',
               options: {
                 cacheName: 'osm-tiles',
                 expiration: {
                   maxEntries: 120,
-                  maxAgeSeconds: 60 * 60 * 24 * 30, // 30 dni
-                },
-                cacheableResponse: {
-                  statuses: [200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/server\.arcgisonline\.com\/ArcGIS\/rest\/services\/World_Imagery\/MapServer\/tile\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'esri-satellite-tiles',
-                expiration: {
-                  maxEntries: 120,
-                  maxAgeSeconds: 60 * 60 * 24 * 30, // 30 dni
+                  maxAgeSeconds: 60 * 60 * 24 * 14, // 14 dni
                 },
                 cacheableResponse: {
                   statuses: [200],
