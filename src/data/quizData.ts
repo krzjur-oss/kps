@@ -237,7 +237,7 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
       ],
       correctAnswerIndex: 0,
       biblicalContext: "Rdz 10, 8-10",
-      explanation: "Nimrod, opisany jako 'pierwszy mocarz na ziemi' i wielki myśliwy, był synem Kusa (Chamyty) i budowniczym potężnych miast takich jak Babel, Erech i Akkad."
+      explanation: "Nimrod, przedstawiony w tradycji biblijnej jako pierwszy wielki władca na ziemi i sławny łowca, był synem Kusa (Chamyty) i budowniczym potężnych miast takich jak Babel, Erech i Akkad."
     },
     // DO REDAKCJI
     {
@@ -575,7 +575,7 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
       ],
       correctAnswerIndex: 0,
       biblicalContext: "Dz 17, 22-34",
-      explanation: "Ateny, choć utraciły militarną moc, były stolicą akademicką świata. Mowa Pawła ołtarzem ku 'Nieznanemu Bogu' zyskała sceptyczną odpowiedź filozofów: 'Posłuchamy cię o tym innym razem'."
+      explanation: "Ateny, choć utraciły militarną moc, były stolicą akademicką świata. Mowa Pawła nawiązująca do ołtarza ku 'Nieznanemu Bogu' zyskała sceptyczną reakcję części słuchaczy odkładających rozmowę na później."
     },
     {
       id: 2,
@@ -680,14 +680,14 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
       id: 4,
       question: "Przed czym przestrzegał Paweł starszych z Efezu podczas pożegnalnego spotkania w porcie Milet?",
       options: [
-        "Przed „wilkami drapieżnymi”, które spróbują wyniszczyć stado po jego odejściu",
+        "Przed fałszywymi nauczycielami porównanymi do drapieżnych wilków zagrażających wspólnocie",
         "Przed głodem w Palestynie",
         "Przed burzą na Morzu Jońskim",
         "Przed zamknięciem synagog w Antiochii"
       ],
       correctAnswerIndex: 0,
       biblicalContext: "Dz 20, 29",
-      explanation: "W mowie pożegnalnej w Milecie, mającej charakter testamentu pasterskiego, Paweł przestrzegał starszych z Efezu przed „wilkami drapieżnymi” grożącymi wspólnocie."
+      explanation: "W mowie pożegnalnej w Milecie, mającej charakter testamentu pasterskiego, Paweł przestrzegał starszych z Efezu przed fałszywymi nauczycielami zagrażającymi jedności i wierze Kościoła."
     },
     // DO REDAKCJI
     {
@@ -929,7 +929,7 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
     },
     {
       id: 2,
-      question: "Które starożytne potężne miasto zostało zburzone i spalone jako 'stolica wszystkich tych królestw' w kampanii północnej Jozuego?",
+      question: "Które starożytne warowne miasto, będące głównym ośrodkiem koalicji władców północnego Kanaanu, zostało zdobyte i spalone w kampanii Jozuego?",
       options: [
         "Gibeon",
         "Lakisz",
@@ -1056,7 +1056,7 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
   peter_journey: [
     {
       id: 1,
-      question: "W okolicach którego starożytnego miasta, u stóp góry Hermon, Piotr złożył słynne wyznanie wiary („Ty jesteś Mesjasz, Syn Boga żywego”), na co Jezus obiecał klucze Królestwa Niebieskiego?",
+      question: "W okolicach którego starożytnego miasta, u stóp góry Hermon, Piotr wyznał wiarę w Jezusa jako Mesjasza i Syna Boga żywego, otrzymując obietnicę kluczy Królestwa Niebieskiego?",
       options: [
         "Kafarnaum",
         "Antiochia",
@@ -1085,14 +1085,14 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
       id: 3,
       question: "Jakie pytanie Zmartwychwstały Jezus zadał Piotrowi trzykrotnie nad brzegiem Jeziora Galilejskiego w Tabha?",
       options: [
-        "„Gdzie byłeś w godzinę sądu?”",
-        "„Szymonie, synu Jana, czy miłujesz Mnie więcej aniżeli ci?”",
-        "„Kto według ludzi jest Synem Człowieczym?”",
-        "„Dlaczego wątpisz, małej wiary?”"
+        "Pytanie o powód opuszczenia Jezusa w godzinie procesu",
+        "Pytanie o to, czy Piotr miłuje Go bardziej niż pozostali uczniowie",
+        "Pytanie o to, za kogo tłumy uważają Syna Człowieczego",
+        "Pytanie o przyczynę zwątpienia podczas burzy na jeziorze"
       ],
       correctAnswerIndex: 1,
       biblicalContext: "J 21, 15-17",
-      explanation: "W Tabha nad Jeziorem Galilejskim Jezus trzykrotnie zapytał Piotra o miłość („czy miłujesz Mnie...”), powierzając mu pasterską troskę o swoje baranki i owce."
+      explanation: "W Tabha nad Jeziorem Galilejskim Jezus trzykrotnie zapytał Piotra o miłość i oddanie, powierzając mu pasterską troskę o całą wspólnotę uczniów."
     },
     // DO REDAKCJI
     {
@@ -1139,12 +1139,12 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
     },
     {
       id: 2,
-      question: "Które słynne wyznanie złożyła Rut Moabitka swojej teściowej Noemi decydując o wspólnej podróży do Betlejem?",
+      question: "Jakie zobowiązanie złożyła Rut Moabitka swojej teściowej Noemi, decydując się na wspólną podróż do Betlejem?",
       options: [
-        "„Choćby wszyscy cię opuścili, ja pozostanę z tobą”",
-        "„Gdzie ty pójdziesz, tam ja pójdę... twój naród będzie moim narodem, a twój Bóg będzie moim Bogiem”",
-        "„Przysięgam na moją krew, że odkupię ziemię mojego męża”",
-        "„Oto ja, służebnica twoja, będę prać i mlić zboże dla ciebie”"
+        "Zapowiedź opieki wyłącznie do czasu dotarcia na równinę Jordanu",
+        "Złożenie wierności na całe życie, przyjęcie ludu Izraela oraz wiary w Boga Noemi",
+        "Przysięgę wykupienia pola zmarłego męża przed sądem moabskim",
+        "Obietnicę powrotu do rodzinnego domu w Moabie po zakończeniu żniw"
       ],
       correctAnswerIndex: 1,
       biblicalContext: "Rt 1, 16",
@@ -1217,7 +1217,7 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
       ],
       correctAnswerIndex: 2,
       biblicalContext: "1 Sm 7, 12",
-      explanation: "Samuel wzniósł kamień i nazwał go Eben-Haezer (Ebenezer), mówiąc: „Aż dotąd wspierał nas Pan”."
+      explanation: "Samuel wzniósł kamień i nazwał go Eben-Haezer (Ebenezer), upamiętniając w ten sposób Bożą pomoc okazaną Izraelowi."
     },
     {
       id: 3,
@@ -1235,16 +1235,16 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
     // DO REDAKCJI
     {
       id: 4,
-      question: "Jakie pouczenie wypowiedział prorok Samuel w Gilgal wobec nieposłuszeństwa króla Saula?",
+      question: "Jakie pouczenie przekazał prorok Samuel w Gilgal wobec nieposłuszeństwa króla Saula?",
       options: [
-        "„Właśnie, lepsze jest posłuszeństwo od ofiary, uległość – od tłuszczu baranów”",
-        "„Mów, Panie, bo sługa Twój słucha”",
-        "„Ustanów nam króla nad wszystkimi plemionami”",
-        "„Aż dotąd wspierał nas Pan”"
+        "Że posłuszeństwo i uległość woli Bożej są cenniejsze niż składane ofiary ze zwierząt",
+        "Że każdy prorok ma pozostać w sanktuarium w Szilo",
+        "Że lud powinien wybrać monarchę na wzór sąsiednich plemion",
+        "Że kamień Ebenezer jest ważniejszy od Arki Przymierza"
       ],
       correctAnswerIndex: 0,
       biblicalContext: "1 Sm 15, 22",
-      explanation: "W Gilgal Samuel ogłosił odrzucenie nieposłusznego Saula, mówiąc: „Właśnie, lepsze jest posłuszeństwo od ofiary, uległość – od tłuszczu baranów”."
+      explanation: "W Gilgal Samuel ogłosił odrzucenie nieposłusznego Saula, przypominając, że wierne posłuszeństwo Bogu przewyższa wartość samych rytualnych ofiar."
     },
     // DO REDAKCJI
     {
@@ -1252,7 +1252,7 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
       question: "Dlaczego Bóg nakazał Samuelowi w Betlejem nie kierować się wzrostem starszych synów Jessego przy wyborze przyszłego króla?",
       options: [
         "Ponieważ Dawid był najstarszym wojownikiem w rodzie",
-        "Ponieważ „człowiek widzi to, co dostępne dla oczu, a Pan widzi serce”",
+        "Ponieważ ludzie oceniają wygląd zewnętrzny, a Bóg patrzy w głąb serca człowieka",
         "Ponieważ Dawid mieszkał najbliżej sanktuarium w Szilo",
         "Ponieważ pozostali bracia nie byli w domu ojca"
       ],
@@ -1382,7 +1382,7 @@ export const quizQuestions: Record<string, QuizQuestion[]> = {
       ],
       correctAnswerIndex: 2,
       biblicalContext: "Iz 6, 1-13",
-      explanation: "Podczas wizji w Świątyni Jerozolimskiej serafin dotknął ust Izajasza żarzącym się węglem z ołtarza, oczyszczając go przed odpowiedzią na wezwanie Boże: „Oto ja, poślij mnie!”."
+      explanation: "Podczas wizji w Świątyni Jerozolimskiej serafin dotknął ust Izajasza żarzącym się węglem z ołtarza, oczyszczając go przed podjęciem powierzonej mu misji prorockiej."
     },
     // DO REDAKCJI
     {

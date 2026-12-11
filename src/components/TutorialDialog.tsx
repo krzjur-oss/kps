@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import { useModalAccessibility } from '../lib/useModalAccessibility';
+import { BT_FULL_TEXT_ENABLED, ESRI_SATELLITE_ENABLED } from '../lib/contentCompliance';
 import { 
   X, 
   Map, 
@@ -41,7 +42,9 @@ export default function TutorialDialog({ onClose }: TutorialDialogProps) {
       color: "text-[#a64d32] bg-[#a64d32]/10 border-[#a64d32]/20",
       bulletPoints: [
         "Przemieszczaj się w czasie od Patriarchów (ok. 1850 r. p.n.e.) po I wiek n.e.",
-        "Odniesienia biblijne oparte są na Biblii Tysiąclecia (wyd. V). Uwaga: oficjalny tekst liturgiczny podaje Lekcjonarz mszalny i może się nieznacznie różnić od tekstu Biblii Tysiąclecia.",
+        BT_FULL_TEXT_ENABLED
+          ? "Odniesienia biblijne oparte są na Biblii Tysiąclecia (wyd. V). Uwaga: oficjalny tekst liturgiczny podaje Lekcjonarz mszalny i może się nieznacznie różnić od tekstu Biblii Tysiąclecia."
+          : "Odniesienia biblijne (sigla) prowadzą do odpowiednich miejsc w Piśmie Świętym, a opisy wydarzeń stanowią autorskie streszczenia dydaktyczne.",
         "Przedsięweź fascynujący dialog z historią i geografią zbawienia."
       ]
     },
@@ -65,32 +68,48 @@ export default function TutorialDialog({ onClose }: TutorialDialogProps) {
       color: "text-[#5a5a40] bg-[#f9f7f2] border-[#e5e5d1]",
       bulletPoints: [
         "Klikaj markery na mapie, aby natychmiast wycentrować widok i przeczytać opis.",
-        "Przełączaj widok między tradycyjną mapą cieniowaną a widokiem satelitarnym.",
+        ESRI_SATELLITE_ENABLED
+          ? "Przełączaj widok między tradycyjną mapą cieniowaną a widokiem satelitarnym."
+          : "Korzystaj z czytelnej mapy kartograficznej OpenStreetMap, przybliżaj teren i wracaj do pełnego widoku szlaku jednym kliknięciem.",
         "Badaj dystanse: system automatycznie oblicza odległości między stacjami w linii prostej."
       ]
     },
     {
-      title: "Krok 3: Analiza i Słowo Boże",
-      subtitle: "Pełny tekst biblijny, komentarze historyczne i archeologia",
-      description: "Dla każdej wybranej stacji otrzymujesz streszczenie wydarzenia, pełen tekst biblijny z V wydania Biblii Tysiąclecia oraz kontekst biblijno-historyczny opracowany z użyciem narzędzi AI (m.in. Magisterium AI), wymagający weryfikacji redakcyjnej.",
+      title: "Krok 3: Analiza i Odniesienia",
+      subtitle: BT_FULL_TEXT_ENABLED
+        ? "Pełny tekst biblijny, komentarze historyczne i archeologia"
+        : "Odniesienia biblijne, autorskie streszczenia i archeologia",
+      description: BT_FULL_TEXT_ENABLED
+        ? "Dla każdej wybranej stacji otrzymujesz streszczenie wydarzenia, pełen tekst biblijny z V wydania Biblii Tysiąclecia oraz kontekst biblijno-historyczny opracowany z użyciem narzędzi AI (m.in. Magisterium AI), wymagający weryfikacji redakcyjnej."
+        : "Dla każdej wybranej stacji otrzymujesz odniesienie biblijne (siglum), autorskie streszczenie wydarzenia oraz kontekst biblijno-historyczny opracowany z użyciem narzędzi AI (m.in. Magisterium AI), wymagający weryfikacji redakcyjnej.",
       icon: BookOpen,
       color: "text-[#a64d32] bg-[#fcfbf7] border-[#e5e5d1]",
       bulletPoints: [
-        "Pełen tekst biblijny (BT wyd. V) w sekcji „Tekst biblijny” z możliwością rozwinięcia i odsłuchania przez lektora.",
-        "Streszczenia, cytaty i odniesienia oparte na V wydaniu Biblii Tysiąclecia.",
+        BT_FULL_TEXT_ENABLED
+          ? "Pełen tekst biblijny (BT wyd. V) w sekcji „Tekst biblijny” z możliwością rozwinięcia i odsłuchania przez lektora."
+          : "Wyraźne odniesienia biblijne (sigla, np. Rdz 12, 1-4) ułatwiające lekturę we własnym wydaniu Pisma Świętego.",
+        BT_FULL_TEXT_ENABLED
+          ? "Streszczenia, cytaty i odniesienia oparte na V wydaniu Biblii Tysiąclecia."
+          : "Autorskie streszczenia stacji napisane własnymi słowami bez wklejania chronionych tekstów przekładu.",
         "Tło archeologiczne wskazujące na konkretne wykopaliska (np. dom św. Piotra) oraz przegląd współczesnych państw."
       ]
     },
     {
       title: "Krok 4: Lektor i Kontemplacja",
       subtitle: "Spokojne czytanie i chwila ciszy przy każdej stacji",
-      description: "Lektor czyta opisy oraz fragmenty Biblii Tysiąclecia spokojnym rytmem z naturalnymi przerwami, dając czas na skupienie i refleksję.",
+      description: BT_FULL_TEXT_ENABLED
+        ? "Lektor czyta opisy oraz fragmenty Biblii Tysiąclecia spokojnym rytmem z naturalnymi przerwami, dając czas na skupienie i refleksję."
+        : "Lektor czyta tytuły, autorskie streszczenia i kontekst historyczny spokojnym rytmem z naturalnymi przerwami, dając czas na skupienie i refleksję.",
       icon: Volume2,
       color: "text-sky-700 bg-sky-50 border-sky-200",
       bulletPoints: [
-        "Kliknij „Odtwórz” przy Streszczeniu lub „Czytaj” przy Tekście biblijnym, aby odsłuchać wybraną część stacji.",
+        BT_FULL_TEXT_ENABLED
+          ? "Kliknij „Odtwórz” przy Streszczeniu lub „Czytaj” przy Tekście biblijnym, aby odsłuchać wybraną część stacji."
+          : "Kliknij „Odtwórz” przy sekcji Streszczenie, aby odsłuchać opis wydarzenia i kontekst historyczny.",
         "W ustawieniach odtwarzania na dolnym pasku możesz wybrać preferowany polski głos z urządzenia i odsłuchać jego próbkę.",
-        "Po włączeniu „Autoodtwarzania” wraz z „Czytaj automatycznie (lektor)” program odczyta opis stacji oraz pełny tekst biblijny, po czym zatrzyma się w ciszy na kontemplację aż do kliknięcia „Dalej”."
+        BT_FULL_TEXT_ENABLED
+          ? "Po włączeniu „Autoodtwarzania” wraz z „Czytaj automatycznie (lektor)” program odczyta opis stacji oraz pełny tekst biblijny, po czym zatrzyma się w ciszy na kontemplację aż do kliknięcia „Dalej”."
+          : "Po włączeniu „Autoodtwarzania” wraz z „Czytaj automatycznie (lektor)” program odczyta opis stacji, po czym zatrzyma się w ciszy na kontemplację aż do kliknięcia „Dalej”."
       ]
     },
     {

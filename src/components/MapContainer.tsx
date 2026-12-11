@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { JourneyEvent, Journey, JourneyPeriod } from '../data/journeysData';
+import { ESRI_SATELLITE_ENABLED } from '../lib/contentCompliance';
 import { Layers, Compass, AlertTriangle, RotateCw, X } from 'lucide-react';
 
 interface MapContainerProps {
@@ -34,6 +35,7 @@ export default function MapContainer({
   onSelectEventRef.current = onSelectEvent;
 
   const [tileLoadError, setTileLoadError] = useState(false);
+  const [esriAttribution, setEsriAttribution] = useState('Tiles &copy; Esri');
 
   const getReadyMap = (): L.Map | null => {
     const map = mapRef.current;
@@ -164,6 +166,37 @@ export default function MapContainer({
     });
   }, [activeJourney.id, activeJourney.mapCenter, activeJourney.mapZoom]);
 
+  const escapeHtml = (text: string): string => {
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  };
+
+  // Load dynamic attribution metadata only when Esri satellite flag is explicitly enabled
+  useEffect(() => {
+    if (!ESRI_SATELLITE_ENABLED || mapTheme !== 'satellite') return;
+    if (typeof fetch === 'undefined') return;
+
+    const controller = new AbortController();
+    fetch('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer?f=json', {
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { copyrightText?: unknown } | null) => {
+        if (data && typeof data.copyrightText === 'string' && data.copyrightText.trim()) {
+          setEsriAttribution(`Tiles &copy; Esri &mdash; ${escapeHtml(data.copyrightText.trim())}`);
+        }
+      })
+      .catch(() => {
+        // Zachowaj minimalną atrybucję Esri w razie braku metadanych online
+      });
+
+    return () => controller.abort();
+  }, [mapTheme]);
+
   // Handle Tile Theme & tile error reporting
   useEffect(() => {
     const map = getReadyMap();
@@ -181,19 +214,26 @@ export default function MapContainer({
       tileLayerRef.current = null;
     }
 
+    const useSatellite = mapTheme === 'satellite' && ESRI_SATELLITE_ENABLED;
+
     let url = '';
     let attribution = '';
 
-    if (mapTheme === 'satellite') {
-      // Warstwa satelitarna Esri World Imagery (wyłącznie online, bez trwałego cache kafelków PWA — szczegóły decyzji w docs/dostawcy-map-i-offline.md)
+    if (useSatellite) {
+      // Warstwa satelitarna Esri World Imagery aktywowana wyłącznie jawną flagą (bez cache offline)
       url = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-      attribution = 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community';
+      attribution = esriAttribution;
     } else {
-      url = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-      attribution = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors (ODbL)';
+      url = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+      attribution =
+        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors (ODbL)';
     }
 
-    const tileLayer = L.tileLayer(url, { attribution, crossOrigin: '' });
+    const tileLayer = L.tileLayer(url, {
+      attribution,
+      crossOrigin: '',
+      subdomains: [],
+    });
 
     const handleTileError = () => {
       setTileLoadError(true);
@@ -221,24 +261,23 @@ export default function MapContainer({
         tileLayerRef.current = null;
       }
     };
-  }, [mapTheme]);
+  }, [mapTheme, esriAttribution]);
 
-  // Helper to safely escape HTML special characters
-  const escapeHtml = (text: string | number): string => {
-    return String(text)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
+  const sanitizeMarkerBgClass = (rawClass?: string): string => {
+    if (!rawClass) return 'bg-[#8a8a70]';
+    const trimmed = rawClass.trim();
+    if (/^bg-\[#[0-9a-fA-F]{6}\]$/.test(trimmed) || /^bg-[a-z]+-\d{2,3}$/.test(trimmed)) {
+      return trimmed;
+    }
+    return 'bg-[#8a8a70]';
   };
 
-  // Build Marker Helper
+  // Build Marker Helper safely with DOM elements (no HTML string interpolation)
   const createCustomDivIcon = (event: JourneyEvent, isActive: boolean) => {
-    const periodConfig = activeJourney.periods[event.period] || { markerBg: 'bg-[#8a8a70]' };
+    const periodConfig = activeJourney.periods[event.period];
+    const safeMarkerBg = sanitizeMarkerBgClass(periodConfig?.markerBg);
 
-    // Choose marker accent color pulse class based on period
-    let accentColor = 'amber'; // maps to terracotta
+    let accentColor = 'amber';
     if (event.period === 'galilea' || event.period === 'efez' || event.period === 'cypr' || event.period === 'egipt' || event.period === 'exodus1' || event.period === 'publiczna' || event.period === 'znaki_galilea' || event.period === 'poczatek_nazaret' || event.period === 'powrot_nazaret' || event.period === 'obca_dominacja' || event.period === 'bliski_wschod_azja' || event.period === 'afryka_rzym' || event.period === 'peter_galilee' || event.period === 'peter_missionary') {
       accentColor = 'sky';
     } else if (event.period === 'podroz' || event.period === 'grecja' || event.period === 'powrot' || event.period === 'pizydia' || event.period === 'probawiary' || event.period === 'exodus3' || event.period === 'dziecinstwo' || event.period === 'pawel_europa' || event.period === 'znaki_judea' || event.period === 'narodzenie' || event.period === 'egipt_schronienie' || event.period === 'ostatnie_wzmianki' || event.period === 'podbog_kanaanu' || event.period === 'rozpad_upadek' || event.period === 'wschod_indie' || event.period === 'zachod_europa' || event.period === 'peter_judea' || event.period === 'peter_rome') {
@@ -251,18 +290,24 @@ export default function MapContainer({
       : 'w-7 h-7 flex items-center justify-center';
 
     const iconStyle = isActive
-      ? `${periodConfig.markerBg} text-white shadow-xl ring-4 ring-offset-2 ring-[#e5e5d1] scale-110 font-bold text-sm`
-      : `${periodConfig.markerBg} text-white shadow-md ring-2 ring-white hover:scale-110 font-semibold text-xs transition-all`;
+      ? `${safeMarkerBg} text-white shadow-xl ring-4 ring-offset-2 ring-[#e5e5d1] scale-110 font-bold text-sm`
+      : `${safeMarkerBg} text-white shadow-md ring-2 ring-white hover:scale-110 font-semibold text-xs transition-all`;
+
+    const wrapper = document.createElement('div');
+    wrapper.className = `relative ${sizeStyle} flex items-center justify-center`;
+
+    const pulseEl = document.createElement('span');
+    pulseEl.className = `${pulseClass} absolute inset-0 rounded-full`.trim();
+
+    const badgeEl = document.createElement('span');
+    badgeEl.className = `relative flex items-center justify-center rounded-full text-white shadow-md ${iconStyle} w-full h-full`;
+    badgeEl.textContent = String(event.id);
+
+    wrapper.appendChild(pulseEl);
+    wrapper.appendChild(badgeEl);
 
     return L.divIcon({
-      html: `
-        <div class="relative ${sizeStyle} flex items-center justify-center">
-          <span class="${pulseClass} absolute inset-0 rounded-full"></span>
-          <span class="relative flex items-center justify-center rounded-full text-white shadow-md ${iconStyle} w-full h-full">
-            ${escapeHtml(event.id)}
-          </span>
-        </div>
-      `,
+      html: wrapper,
       className: 'custom-leaflet-marker-wrapper',
       iconSize: isActive ? [40, 40] : [28, 28],
       iconAnchor: isActive ? [20, 20] : [14, 14],
@@ -522,7 +567,7 @@ export default function MapContainer({
               Nie udało się pobrać części kafelków mapy
             </p>
             <p className="text-[11px] text-[#5a5a40] leading-snug">
-              {mapTheme === 'satellite'
+              {ESRI_SATELLITE_ENABLED && mapTheme === 'satellite'
                 ? 'Widok satelitarny wymaga połączenia z internetem. Możesz przełączyć się na warstwę „Karta” lub ponowić.'
                 : 'Offline widoczne są wyłącznie wcześniej zapisane fragmenty mapy.'}
             </p>
@@ -535,7 +580,7 @@ export default function MapContainer({
                 <RotateCw className="w-3 h-3" aria-hidden="true" />
                 <span>Ponów</span>
               </button>
-              {mapTheme === 'satellite' && (
+              {ESRI_SATELLITE_ENABLED && mapTheme === 'satellite' && (
                 <button
                   type="button"
                   onClick={() => setMapTheme('standard')}
@@ -589,33 +634,42 @@ export default function MapContainer({
       </div>
 
       {/* Floating Theme Switcher Overlay in top-left */}
-      <div className="absolute top-4 left-4 z-20 flex items-center gap-1.5 p-1 bg-parchment-50/90 backdrop-blur-xs border border-parchment-300 rounded-lg shadow-md">
-        <button
-          type="button"
-          onClick={() => setMapTheme('standard')}
-          aria-pressed={mapTheme === 'standard'}
-          className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
-            mapTheme === 'standard'
-              ? 'bg-[#5a5a40] text-white shadow-sm'
-              : 'text-parchment-900/80 hover:text-parchment-900 hover:bg-parchment-200/50'
-          }`}
-        >
-          <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-          Karta
-        </button>
-        <button
-          type="button"
-          onClick={() => setMapTheme('satellite')}
-          aria-pressed={mapTheme === 'satellite'}
-          className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
-            mapTheme === 'satellite'
-              ? 'bg-[#5a5a40] text-white shadow-sm'
-              : 'text-parchment-900/80 hover:text-parchment-900 hover:bg-parchment-200/50'
-          }`}
-        >
-          <span className="w-3.5 h-3.5 rounded-full border border-current bg-amber-500/10" aria-hidden="true" />
-          Teren / Satelita
-        </button>
+      <div className="absolute top-4 left-4 z-20 flex flex-col items-start gap-1.5 max-w-xs">
+        <div className="flex items-center gap-1.5 p-1 bg-parchment-50/90 backdrop-blur-xs border border-parchment-300 rounded-lg shadow-md">
+          <button
+            type="button"
+            onClick={() => {
+              setMapTheme('standard');
+            }}
+            aria-pressed={mapTheme === 'standard' || !ESRI_SATELLITE_ENABLED}
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
+              mapTheme === 'standard' || !ESRI_SATELLITE_ENABLED
+                ? 'bg-[#5a5a40] text-white shadow-sm'
+                : 'text-parchment-900/80 hover:text-parchment-900 hover:bg-parchment-200/50'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+            Karta
+          </button>
+          {ESRI_SATELLITE_ENABLED && (
+            <button
+              type="button"
+              onClick={() => {
+                setMapTheme('satellite');
+              }}
+              aria-pressed={mapTheme === 'satellite'}
+              title="Widok satelitarny (online)"
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
+                mapTheme === 'satellite'
+                  ? 'bg-[#5a5a40] text-white shadow-sm'
+                  : 'text-parchment-900/80 hover:text-parchment-900 hover:bg-parchment-200/50'
+              }`}
+            >
+              <span className="w-3.5 h-3.5 rounded-full border border-current bg-amber-500/10" aria-hidden="true" />
+              <span>Teren / Satelita</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Dynamic Map Legend in bottom-left */}

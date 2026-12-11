@@ -160,6 +160,10 @@ describe('App — testy integracyjne kluczowych przepływów', () => {
       'mailto:kjureczek@proton.me'
     );
 
+    await user.click(within(aboutDialog).getByRole('tab', { name: /Dane i licencje/i }));
+    expect(within(aboutDialog).getByText(/THIRD_PARTY_NOTICES\.md/i)).toBeInTheDocument();
+    expect(within(aboutDialog).getByText(/Zarządzanie pamięcią offline/i)).toBeInTheDocument();
+
     await user.keyboard('{Escape}');
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).toBeNull();
@@ -195,6 +199,7 @@ describe('App — testy integracyjne kluczowych przepływów', () => {
     const thirdStationItem = document.getElementById('sidebar-event-item-3')!;
     await user.click(thirdStationItem);
     expect(screen.getByText('Klucz 3')).toBeInTheDocument();
+    expect(document.getElementById('sidebar-biblical-text-notice')).toHaveTextContent('zgoda niepotwierdzona');
 
     // Poprzednia stacja z przycisku w panelu bocznym
     await user.click(document.getElementById('sidebar-prev-btn')!);
@@ -333,6 +338,23 @@ describe('App — testy integracyjne kluczowych przepływów', () => {
       expect(screen.getByRole('heading', { name: /Droga Patriarchów/i })).toBeInTheDocument();
     });
     expect(speechMock.cancelCalls).toBeGreaterThan(cancelsBeforeSwitch);
+  });
+
+  it('wyświetla status offline i powraca do stanu online po odzyskaniu połączenia', async () => {
+    installSpeechMock([]);
+    render(<App />);
+
+    expect(screen.queryByText(/Brak połączenia/i)).toBeNull();
+
+    fireEvent(window, new Event('offline'));
+    await waitFor(() => {
+      expect(screen.getAllByText(/Brak połączenia/i).length).toBeGreaterThanOrEqual(1);
+    });
+
+    fireEvent(window, new Event('online'));
+    await waitFor(() => {
+      expect(screen.queryByText(/Brak połączenia/i)).toBeNull();
+    });
   });
 
   it('wyświetla widoczny alert błędu gdy dynamiczny import trasy nie powiedzie się i bezpiecznie wraca do poprzedniej trasy', async () => {

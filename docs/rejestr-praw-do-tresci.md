@@ -1,0 +1,22 @@
+# Rejestr praw do treści i zasobów
+
+Data ostatniej weryfikacji: **2026-12-11**.
+
+Niniejszy rejestr rozdziela własny kod aplikacji, treści autorskie, zasoby osób trzecich, biblioteki/fonty open source oraz zewnętrznych dostawców map. Żaden zasób bez udokumentowanej podstawy prawnej nie jest oznaczany jako domyślnie legalny.
+
+| Nazwa zasobu | Autor / Właściciel | Źródło | Licencja / Zgoda | Dozwolone użycie | Offline / Cache | Status weryfikacji | Data sprawdzenia |
+|---|---|---|---|---|---|---|---|
+| Kod własny aplikacji (`src/`, `index.html`, konfiguracja) | mgr Krzysztof Jureczek (`kjureczek@proton.me`) | Repozytorium projektu | Wszelkie prawa zastrzeżone (brak ogólnej licencji OSS) | Bezpłatne używanie edukacyjne, katechetyczne i osobiste | Precache PWA (Workbox) | Zweryfikowano (kod własny) | 2026-12-11 |
+| Autorskie streszczenia stacji, opisy historyczne i miniquizy (`src/data/`) | mgr Krzysztof Jureczek (wsparcie redakcyjne AI, m.in. Magisterium AI) | Opracowanie własne w projekcie | Wszelkie prawa zastrzeżone; wymaga weryfikacji redakcyjnej | Prezentacja w aplikacji i bezpłatna edukacja | W chunkach JS precache PWA | Zweryfikowano (bez cytatów BT5) | 2026-12-11 |
+| Biblia Tysiąclecia, wyd. V — pełne teksty i dosłowne cytaty | Wydawnictwo Pallottinum | Plik archiwalny usunięty z `public/`; przewidziany wymienny moduł `src/data/optionalBiblicalTexts.ts` (pusty) | **Brak potwierdzonej pisemnej zgody** | Publikacja pełnego tekstu i cytatów **zablokowana** (`BT_FULL_TEXT_ENABLED = false`) | **Zakaz** (usunięte z `public/`, JS, JSON, Cache, IndexedDB) | **Zgoda niepotwierdzona** (blokada publikacji) | 2026-12-11 |
+| Odniesienia biblijne / sigla (`bibleRef`, np. `Rdz 12, 1-4`) | Oznaczenia referencyjne ksiąg i wersetów | Dane tras w `src/data/journeys/` | Krótkie metadane referencyjne (bez treści chronionego przekładu) | Wskazanie miejsca w Piśmie Świętym do samodzielnej lektury | W chunkach JS precache PWA | Zweryfikowano | 2026-12-11 |
+| Kafle mapowe OpenStreetMap Standard (`tile.openstreetmap.org`) | OpenStreetMap contributors | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` | ODbL 1.0 + OSMF Tile Usage Policy | Warstwa domyślna z atrybucją i `Referrer-Policy` | Tak, ograniczony (`osm-tiles`, maks. 120 kafli / 14 dni, bez prefetchu) | Zweryfikowano (wymaga poszanowania limitów OSMF) | 2026-12-11 |
+| Kafle satelitarne Esri World Imagery (`server.arcgisonline.com`) | Esri / ArcGIS Online | `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer` | **Brak potwierdzonej licencji ArcGIS w repozytorium** | Wyłączona na stałe domyślnie (`VITE_ENABLE_ESRI_SATELLITE=false`) i ukryta w UI | **Zakaz** (brak reguły Workbox, brak IndexedDB/localStorage) | **Wyłączona domyślnie / ukryta w UI** | 2026-12-11 |
+| Fonty `@fontsource/cinzel`, `@fontsource/inter`, `@fontsource/jetbrains-mono` | Autorzy fontów / Fontsource | Pakiety npm w `node_modules/@fontsource/*` | SIL OFL-1.1 (fonty) oraz MIT (kod pakietu) | Bezpłatne osadzanie lokalne w aplikacji web/PWA | Precache PWA (`.woff2` z `'self'`) | Zweryfikowano | 2026-12-11 |
+| Biblioteki JS i narzędzia npm (616 pakietów, m.in. React, Leaflet, Lucide, Vite) | Autorzy pakietów open source | `package-lock.json` / rejestr npm | MIT, ISC, Apache-2.0, BSD-2/3-Clause, MPL-2.0, BlueOak-1.0.0, 0BSD, CC-BY-4.0 (szczegóły w `THIRD_PARTY_NOTICES.md`) | Zgodnie z licencjami SPDX i warunkami atrybucji | Część produkcyjna w bundle `dist/` | Zweryfikowano (0 nieznanych licencji) | 2026-12-11 |
+| Zasoby redakcyjne/robocze (`Prompt_*.md`, `Screenshot_*.jpg`, `Biblia_Tysiaclecia_*.md`) | Różni / materiały robocze | Usunięte z `public/assets/aistudio/` | Nieprzeznaczone do dystrybucji publicznej | Wyłączone z artefaktu `dist/` (blokada builda i CI) | Brak w `dist/` i PWA | Usunięto z `public/` i zablokowano w buildzie | 2026-12-11 |
+
+## Warunki odblokowania treści opcjonalnych
+
+1. **Pełny tekst biblijny (np. Biblia Tysiąclecia wyd. V — Pallottinum):** Po uzyskaniu pisemnej zgody wydawcy należy uzupełnić słownik `LICENSED_SCRIPTURE_TEXTS` w pojedynczym wymiennym pliku `src/data/optionalBiblicalTexts.ts` oraz przestawić `BT_FULL_TEXT_ENABLED = true` w `src/lib/contentCompliance.ts`.
+2. **Esri World Imagery:** Po zakupie licencji ArcGIS Location Platform / Esri Master License Agreement należy włączyć flagę `VITE_ENABLE_ESRI_SATELLITE=true` podczas budowania zgodnie z instrukcją w `README.md`.

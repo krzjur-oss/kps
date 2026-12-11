@@ -1,4 +1,5 @@
 import type { Journey, JourneyEvent, JourneyPeriod } from './types';
+import { BT_FULL_TEXT_ENABLED } from '../../lib/contentCompliance';
 
 export interface JourneyValidationIssue {
   journeyId: string;
@@ -103,7 +104,6 @@ export function validateJourney(journey: Journey): JourneyValidationIssue[] {
     'bibleRef',
     'desc',
     'fullDesc',
-    'biblicalText',
     'iconName',
   ];
 
@@ -121,6 +121,27 @@ export function validateJourney(journey: Journey): JourneyValidationIssue[] {
     for (const field of requiredStringEventFields) {
       if (!isNonEmptyString(event?.[field])) {
         pushIssue(String(field), `Brak wymaganego niepustego pola "${String(field)}".`, evId);
+      }
+    }
+
+    if (BT_FULL_TEXT_ENABLED) {
+      if (!isNonEmptyString(event?.biblicalText)) {
+        pushIssue('biblicalText', 'Brak wymaganego niepustego pola "biblicalText".', evId);
+      }
+    } else {
+      if (typeof event?.biblicalText !== 'string' || event.biblicalText.trim().length > 0) {
+        pushIssue(
+          'biblicalText',
+          'W trybie zgodności licencyjnej pole "biblicalText" musi pozostać puste do czasu potwierdzenia licencji BT.',
+          evId
+        );
+      }
+      if (typeof event?.fullDesc === 'string' && /\*\*Czytanie\s*\(/i.test(event.fullDesc)) {
+        pushIssue(
+          'fullDesc',
+          'Pole "fullDesc" nie może zawierać dosłownego bloku "**Czytanie (...)**" bez potwierdzonej licencji BT.',
+          evId
+        );
       }
     }
 

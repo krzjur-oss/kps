@@ -5,6 +5,8 @@ import { quizQuestions, type QuizQuestion } from '../data/quizData';
 import { INTRO_JOURNEY_OPTION, JOURNEY_OPTION_GROUPS } from '../data/journeyOptions';
 import { getJourneyIcon } from '../lib/iconMap';
 import { shuffleQuizQuestions } from '../lib/quizUtils';
+import { BT_FULL_TEXT_ENABLED, BT_LICENSE_STATUS } from '../lib/contentCompliance';
+import { getOptionalBiblicalText } from '../data/optionalBiblicalTexts';
 import { 
   Search, 
   BookOpen, 
@@ -199,6 +201,11 @@ export default function Sidebar({
   const activeEvent = useMemo(() => {
     return events.find(e => e.id === activeEventId) || null;
   }, [events, activeEventId]);
+
+  const resolvedBiblicalText = useMemo(() => {
+    if (!activeEvent) return '';
+    return getOptionalBiblicalText(activeJourney.id, activeEvent.id, activeEvent.biblicalText);
+  }, [activeJourney.id, activeEvent]);
 
   const isSummaryPlaying = isPlayingSpeech && speechSource === 'summary';
   const isBiblicalTextPlaying = isPlayingSpeech && speechSource === 'biblicalText';
@@ -407,7 +414,7 @@ export default function Sidebar({
                 </h3>
                 {activeJourney.id === 'intro' && activeEvent.id === 1 && (
                   <p className="text-xs italic font-serif text-[#6b6b52] mt-1">
-                    „Kto ma uszy do słuchania, niechaj słucha!” (Mk 4, 9)
+                    Rozważanie Słowa Bożego i geografii zbawienia (por. Mk 4, 9)
                   </p>
                 )}
                 <div className="flex items-center gap-1 text-[#6b6b52] mt-1">
@@ -497,8 +504,8 @@ export default function Sidebar({
                 </div>
               </div>
 
-              {/* Full Biblical Passage (BT wyd. V) */}
-              {activeEvent.biblicalText && (
+              {/* Full Biblical Passage (optional pluggable module) or Compliance Notice */}
+              {BT_FULL_TEXT_ENABLED && resolvedBiblicalText ? (
                 <div className="border border-[#e5e5d1] bg-[#fcfbf7] rounded-lg p-3 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -583,9 +590,29 @@ export default function Sidebar({
                         ),
                       }}
                     >
-                      {activeEvent.biblicalText}
+                      {resolvedBiblicalText}
                     </Markdown>
                   </div>
+                </div>
+              ) : (
+                <div
+                  id="sidebar-biblical-text-notice"
+                  className="border border-[#e5e5d1] bg-[#fcfbf7] rounded-lg p-3 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="text-xs font-bold text-[#5a5a40] uppercase tracking-wider font-mono">
+                      Tekst biblijny (BT wyd. V)
+                    </h4>
+                    <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#f2f0e9] text-[#5a5a40] border border-[#e5e5d1]">
+                      {BT_LICENSE_STATUS}
+                    </span>
+                  </div>
+                  <div className="text-xs font-mono text-[#a64d32] font-semibold break-words">
+                    Odniesienie: {activeEvent.bibleRef}
+                  </div>
+                  <p className="text-xs text-[#5a5a40] leading-relaxed font-sans">
+                    Pełny tekst przekładu oraz dosłowne cytaty z Biblii Tysiąclecia (wyd. V) są tymczasowo niedostępne do czasu potwierdzenia pisemnej licencji wydawcy. Możesz otworzyć wskazane siglum we własnym wydaniu Pisma Świętego i korzystać z mapy, streszczeń, kontekstu historycznego, lektora streszczenia oraz miniquizów.
+                  </p>
                 </div>
               )}
 

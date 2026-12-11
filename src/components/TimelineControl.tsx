@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { JourneyEvent } from '../data/journeysData';
+import { BT_FULL_TEXT_ENABLED } from '../lib/contentCompliance';
 import { 
   Play, 
   Pause,
@@ -449,7 +450,9 @@ export default function TimelineControl({
                 </span>
                 {ttsAvailable && (
                   <span className="text-[11px] font-normal text-[#6b6b52]">
-                    Czyta stację i pełny tekst biblijny, po czym czeka na Dalej.
+                    {BT_FULL_TEXT_ENABLED
+                      ? 'Czyta stację i pełny tekst biblijny, po czym czeka na Dalej.'
+                      : 'Czyta opis stacji oraz kontekst historyczny, po czym czeka na Dalej.'}
                   </span>
                 )}
               </label>

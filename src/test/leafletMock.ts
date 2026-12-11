@@ -11,6 +11,7 @@ export interface MockMarkerRecord {
   latlng: [number, number];
   options: Record<string, unknown>;
   element: HTMLButtonElement;
+  tooltipContent: HTMLElement | string | null;
   handlers: Record<string, Array<(...args: unknown[]) => void>>;
   zIndexOffset: number;
   removed: boolean;
@@ -155,10 +156,22 @@ export function createLeafletMockRegistry() {
       el.type = 'button';
       el.setAttribute('data-mock-leaflet-marker', 'true');
 
+      const renderIconContent = (opts: Record<string, unknown>) => {
+        el.innerHTML = '';
+        const iconObj = opts?.icon as { html?: unknown } | undefined;
+        if (iconObj?.html instanceof HTMLElement) {
+          el.appendChild(iconObj.html);
+        } else if (typeof iconObj?.html === 'string') {
+          el.innerHTML = iconObj.html;
+        }
+      };
+      renderIconContent(options);
+
       const markerRec: MockMarkerRecord = {
         latlng,
         options,
         element: el,
+        tooltipContent: null,
         handlers: {},
         zIndexOffset: Number(options.zIndexOffset || 0),
         removed: false,
@@ -178,10 +191,20 @@ export function createLeafletMockRegistry() {
           return markerApi;
         },
         getElement: () => el,
-        bindTooltip: () => markerApi,
+        bindTooltip: (content: HTMLElement | string) => {
+          markerRec.tooltipContent = content;
+          return markerApi;
+        },
         closeTooltip: () => markerApi,
-        unbindTooltip: () => markerApi,
-        setIcon: () => markerApi,
+        unbindTooltip: () => {
+          markerRec.tooltipContent = null;
+          return markerApi;
+        },
+        setIcon: (nextIcon: Record<string, unknown>) => {
+          markerRec.options = { ...markerRec.options, icon: nextIcon };
+          renderIconContent(markerRec.options);
+          return markerApi;
+        },
         setZIndexOffset: (offset: number) => {
           markerRec.zIndexOffset = offset;
           return markerApi;

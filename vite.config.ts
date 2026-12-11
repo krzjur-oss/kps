@@ -1,8 +1,8 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { readFileSync } from 'fs';
+import { existsSync, readdirSync, readFileSync } from 'fs';
 import path from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const pkg = JSON.parse(
@@ -20,6 +20,49 @@ function normalizeBase(raw?: string): string {
 
 // Dla hostingu w podścieżce ustaw VITE_BASE_URL (np. '/krainy-pisma/'); domyślnie './' (GitHub Actions przekazuje base_path automatycznie).
 const APP_BASE = normalizeBase(process.env.VITE_BASE_URL);
+
+function collectRelativePaths(rootDir: string, currentDir = rootDir): string[] {
+  if (!existsSync(currentDir)) return [];
+  const entries = readdirSync(currentDir, { withFileTypes: true });
+  const results: string[] = [];
+  for (const entry of entries) {
+    const fullPath = path.join(currentDir, entry.name);
+    const relPath = path.relative(rootDir, fullPath).replace(/\\/g, '/');
+    results.push(relPath);
+    if (entry.isDirectory()) {
+      results.push(...collectRelativePaths(rootDir, fullPath));
+    }
+  }
+  return results;
+}
+
+function verifyDistCleanPlugin(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'verify-dist-clean',
+    enforce: 'post',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      const files = collectRelativePaths(outDir);
+      const forbiddenPatterns = [
+        /^assets\/aistudio(\/|$)/i,
+        /(^|\/)Biblia[^/]*\.md$/i,
+        /(^|\/)[^/]*Prompt[^/]*\.md$/i,
+        /(^|\/)Screenshot_[^/]+$/i,
+      ];
+      const violations = files.filter((rel) =>
+        forbiddenPatterns.some((pattern) => pattern.test(rel))
+      );
+      if (violations.length > 0) {
+        throw new Error(
+          `Build przerwany: katalog dist/ zawiera niedozwolone zasoby redakcyjne/robocze: ${violations.join(', ')}`
+        );
+      }
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
@@ -84,8 +127,8 @@ export default defineConfig(() => {
           runtimeCaching: [
             {
               // Zgodnie z OSM Tile Usage Policy przechowujemy jedynie ograniczoną liczbę odwiedzonych kafli (brak masowego pobierania).
-              // Warstwa Esri World Imagery nie jest trwale cache'owana offline ze względu na ograniczenia licencyjne Esri.
-              urlPattern: /^https:\/\/.*\.tile\.openstreetmap\.org\/.*/i,
+              // Warstwa Esri World Imagery nie jest cache'owana offline i jest domyślnie wyłączona do czasu potwierdzenia licencji.
+              urlPattern: /^https:\/\/tile\.openstreetmap\.org\/.*/i,
               handler: 'CacheFirst',
               options: {
                 cacheName: 'osm-tiles',
@@ -101,6 +144,7 @@ export default defineConfig(() => {
           ],
         },
       }),
+      verifyDistCleanPlugin(),
     ],
     resolve: {
       alias: {

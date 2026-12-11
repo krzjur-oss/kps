@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Journey, introJourney, loadJourney } from './data/journeysData';
 import { INTRO_JOURNEY_OPTION, JOURNEY_OPTION_GROUPS } from './data/journeyOptions';
+import { getOptionalBiblicalText } from './data/optionalBiblicalTexts';
 import { quizQuestions } from './data/quizData';
 import { safeStorage } from './lib/safeStorage';
 import {
@@ -251,9 +252,14 @@ export default function App() {
       setIsPlaying(false);
     }
 
+    const resolvedBiblicalText = getOptionalBiblicalText(
+      activeJourney.id,
+      activeEvent.id,
+      activeEvent.biblicalText
+    );
     const segments =
       source === 'biblicalText'
-        ? buildBiblicalSpeechSegments(activeEvent.bibleRef, activeEvent.biblicalText)
+        ? buildBiblicalSpeechSegments(activeEvent.bibleRef, resolvedBiblicalText)
         : buildSummarySpeechSegments(activeEvent.name, activeEvent.desc, activeEvent.fullDesc);
 
     startSpeechSegments(segments, source);
@@ -286,7 +292,11 @@ export default function App() {
 
   const handleSelectVoiceURI = (voiceURI: string) => {
     setSelectedVoiceURI(voiceURI);
-    safeStorage.set(VOICE_STORAGE_KEY, voiceURI);
+    if (voiceURI.trim()) {
+      safeStorage.set(VOICE_STORAGE_KEY, voiceURI);
+    } else {
+      safeStorage.remove(VOICE_STORAGE_KEY);
+    }
     if (speechPhase !== 'idle') {
       setIsPlaying(false);
       stopAllSpeechAndTransitions();
@@ -325,7 +335,15 @@ export default function App() {
     }
 
     if (isAutoplaySpeechSynced && ttsAvailable && activeEvent) {
-      const segments = buildGuidedStationSegments(activeEvent);
+      const resolvedBiblicalText = getOptionalBiblicalText(
+        activeJourney.id,
+        activeEvent.id,
+        activeEvent.biblicalText
+      );
+      const segments = buildGuidedStationSegments({
+        ...activeEvent,
+        biblicalText: resolvedBiblicalText,
+      });
       startSpeechSegments(segments, 'guided', () => {
         setSpeechPhase('contemplating');
         setSpeechSource('guided');

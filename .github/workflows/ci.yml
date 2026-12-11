@@ -11,14 +11,14 @@ permissions:
 
 jobs:
   verify:
-    name: Lint, testy i build
+    name: Lint, testy, audyt, SBOM i build
     runs-on: ubuntu-latest
     steps:
       - name: Pobranie repozytorium
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Konfiguracja Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -32,7 +32,44 @@ jobs:
       - name: Uruchomienie testów jednostkowych
         run: npm test
 
+      - name: Audyt bezpieczeństwa zależności produkcyjnych (bramka)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Pełny audyt zależności (raport CI)
+        continue-on-error: true
+        run: |
+          set +e
+          npm audit --json > audit-full-report.json
+          AUDIT_EXIT=$?
+          node -e "
+            const fs = require('fs');
+            const data = JSON.parse(fs.readFileSync('audit-full-report.json', 'utf8'));
+            if (data.error) {
+              console.error('NIEZWERYFIKOWANE — błąd audytu npm:', data.error.summary || data.error.code);
+              process.exit(2);
+            }
+            console.log('Podsumowanie podatności:', JSON.stringify(data.metadata?.vulnerabilities || {}));
+          "
+          PARSE_EXIT=$?
+          exit $((AUDIT_EXIT > PARSE_EXIT ? AUDIT_EXIT : PARSE_EXIT))
+
       - name: Budowanie wersji produkcyjnej
         run: npm run build
         env:
           VITE_BASE_URL: /
+
+      - name: Kontrola czystości artefaktu dist/
+        run: npm run verify:dist
+
+      - name: Generowanie SBOM (CycloneDX)
+        run: npm run sbom
+
+      - name: Wysłanie raportu audytu i SBOM
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ci-security-reports
+          path: |
+            sbom.cdx.json
+            audit-full-report.json
+          if-no-files-found: warn

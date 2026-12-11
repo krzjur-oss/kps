@@ -42,8 +42,8 @@ export const paul1Journey: Journey = {
       "periodLabel": "Misja na Cyprze",
       "bibleRef": "Dz 13, 2-3",
       "desc": "Powołanie i rozesłanie Barnaby oraz Szawła (Pawła) pod natchnieniem Ducha Świętego.",
-      "fullDesc": "**Kontekst biblijny:** Wspólnota w Antiochii Syryjskiej powstała dzięki wiernym uciekającym z Jerozolimy po męczeństwie Szczepana. To tutaj po raz pierwszy zaczęto głosić Ewangelię nie tylko Żydom, ale i Grekom (poganom), i to tutaj uczniów po raz pierwszy nazwano „chrześcijanami” (Dz 11, 19-21.26). Gdy odprawiali publiczne nabożeństwo i pościli, Duch Święty rzekł: «Wyznaczcie Mi już Barnabę i Szawła do dzieła, do którego ich powołałem» (Dz 13, 2). Wtedy po poście i modlitwie oraz po włożeniu na nich rąk, wyprawili ich.\n\n**Kontekst historyczny:** Antiochia była trzecim co do wielkości miastem Imperium Rzymskiego (po Rzymie i Aleksandrii), liczącym ponad pół miliona mieszkańców. Jako stolica prowincji Syrii, stanowiła idealny punkt wyjścia dla misji światowej ze względu na swoją wielokulturowość i strategiczne położenie.",
-      "biblicalText": "**2** Gdy odprawiali publiczne nabożeństwo i pościli, rzekł Duch Święty: Wyznaczcie Mi już Barnabę i Szawła do dzieła, do którego ich powołałem. **3** Wtedy odprawiwszy post i modlitwę oraz położywszy na nich ręce, wyprawili ich.",
+      "fullDesc": "**Kontekst biblijny:** Wspólnota w Antiochii Syryjskiej powstała dzięki wiernym uciekającym z Jerozolimy po męczeństwie Szczepana. To tutaj po raz pierwszy zaczęto głosić Ewangelię nie tylko Żydom, ale i Grekom (poganom), i to tutaj uczniów po raz pierwszy nazwano chrześcijanami (Dz 11, 19-21.26). Podczas wspólnej modlitwy i postu Duch Święty polecił wspólnocie oddelegować Barnabę i Szawła do szczególnej misji (Dz 13, 2). Po poście, modlitwie i nałożeniu rąk bracia uroczyście ich posłali.\n\n**Kontekst historyczny:** Antiochia była trzecim co do wielkości miastem Imperium Rzymskiego (po Rzymie i Aleksandrii), liczącym ponad pół miliona mieszkańców. Jako stolica prowincji Syrii, stanowiła idealny punkt wyjścia dla misji światowej ze względu na swoją wielokulturowość i strategiczne położenie.",
+      "biblicalText": "",
       "iconName": "Flame",
       "chronologyOrder": 1
     },
@@ -57,8 +57,8 @@ export const paul1Journey: Journey = {
       "periodLabel": "Misja na Cyprze",
       "bibleRef": "Dz 13, 4-5",
       "desc": "Zstąpienie do portu Seleucja i żegluga na Cypr. Głoszenie Słowa Bożego w synagogach.",
-      "fullDesc": "„A oni wysłani przez Ducha Świętego zeszli do Seleucji, a stamtąd odpłynęli na Cypr. Gdy przybyli do Salaminy, głosili słowo Boże w synagogach żydowskich...” (Dz 13, 4-5). Towarzyszył im jako pomocnik Jan Marek, późniejszy ewangelista. Głoszenie rozpoczęto od tamtejszych synagog.",
-      "biblicalText": "**4** A oni wysłani przez Ducha Świętego zeszli do Seleucji, a stamtąd odpłynęli na Cypr. **5** Gdy przybyli do Salaminy, głosili słowo Boże w synagogach żydowskich; mieli też Jana do pomocy.",
+      "fullDesc": "**Kontekst biblijny:** Posłani przez Ducha Świętego apostołowie zeszli do nadmorskiej Seleucji i odpłynęli na Cypr, by po przybyciu do Salaminy głosić słowo Boże w miejscowych synagogach żydowskich (Dz 13, 4-5). Towarzyszył im jako pomocnik Jan Marek, późniejszy ewangelista. Głoszenie rozpoczęto właśnie od lokalnych wspólnot synagogalnych.",
+      "biblicalText": "",
       "iconName": "Compass",
       "chronologyOrder": 2
     },
@@ -73,7 +73,7 @@ export const paul1Journey: Journey = {
       "bibleRef": "Dz 13, 4-6",
       "desc": "Przejście całej wyspy, starcie z czarnoksiężnikiem Elimasem i owocne świadectwo przed władzą rzymską.",
       "fullDesc": "**Kontekst biblijny:** Wybór Cypru był naturalny, gdyż Barnaba pochodził z tej wyspy. Kluczowym momentem było spotkanie i rozmowa w Pafos z prokonsulem Sergiuszem Pawłem, co symbolizowało otwarcie się Ewangelii na rzymskie elity władzy (Dz 13, 4-12). Szaweł (który odtąd nazywa się Pawłem) napełniony Duchem Świętym sprawił, że sprzeciwiający się mu czarnoksiężnik Elimas czasowo oślepł, co ugruntowało wiarę prokonsula.\n\n**Kontekst historyczny:** Cypr był rzymską prowincją senacką. Zamieszkiwała go mieszanka ludności greckojęzycznej oraz licznej diaspory żydowskiej, która posiadała tam swoje synagogi, co Paweł wykorzystywał jako pierwsze miejsca głoszenia.",
-      "biblicalText": "**4** A oni wysłani przez Ducha Świętego zeszli do Seleucji, a stamtąd odpłynęli na Cypr. **5** Gdy przybyli do Salaminy, głosili słowo Boże w synagogach żydowskich; mieli też Jana do pomocy. **6** Gdy przeszli przez całą wyspę aż do Pafos, spotkali pewnego maga, fałszywego proroka żydowskiego, imieniem Bar-Jezus,",
+      "biblicalText": "",
       "iconName": "Eye",
       "chronologyOrder": 3
     },
@@ -87,8 +87,8 @@ export const paul1Journey: Journey = {
       "periodLabel": "Góry i Azja Mniejsza",
       "bibleRef": "Dz 13, 14. 46",
       "desc": "Opuszczenie Cypru, przeprawa przez góry i przełomowa decyzja o skierowaniu misji do pogan.",
-      "fullDesc": "W synagodze w Antiochii Pizydyjskiej Paweł wygłosił wielką mowę historyczno-teologiczną. Gdy część Żydów zaczęła bluźnić i zaprzeczać, apostołowie sformułowali wielką zasadę: „Należało głosić słowo Boże najpierw wam. Skoro jednak je odrzucacie i sami uznajecie się za niegodnych życia wiecznego, zwracamy się do pogan” (Dz 13, 46). Wywołało to radość wśród nie-Żydów.",
-      "biblicalText": "**14** Oni zaś przeszli przez Perge, dotarli do Antiochii Pizydyjskiej, weszli w dzień szabatu do synagogi i usiedli. **46** Wtedy Paweł i Barnaba powiedzieli odważnie: Należało głosić słowo Boże najpierw wam. Skoro jednak odrzucacie je i sami uznajecie się za niegodnych życia wiecznego, zwracamy się do pogan.",
+      "fullDesc": "W synagodze w Antiochii Pizydyjskiej Paweł wygłosił wielką mowę historyczno-teologiczną. Gdy część słuchaczy zaczęła sprzeciwiać się orędziu, apostołowie ogłosili zasadniczy zwrot misyjny: ponieważ słowo Boże zostało najpierw skierowane do Izraela, wobec jego odrzucenia przez część zgromadzonych posłanie zostaje otwarcie zwrócone ku narodom pogańskim (Dz 13, 46). Wywołało to radość wśród nie-Żydów.",
+      "biblicalText": "",
       "iconName": "ArrowUpRight",
       "chronologyOrder": 4
     },
@@ -103,7 +103,7 @@ export const paul1Journey: Journey = {
       "bibleRef": "Dz 14, 8-10",
       "desc": "Cudowne uzdrowienie chromego, reakcja tłumu i próba ukamienowania Pawła.",
       "fullDesc": "**Kontekst biblijny:** Uzdrowienie chromego od urodzenia doprowadziło do próby ubóstwienia apostołów przez lokalny tłum, który wziął ich za zstępujących z nieba bogów – Zeusa (Barnabę) i Hermesa (Pawła). Ukazuje to trudności w komunikacji z ludnością pogańską, która interpretowała chrześcijańskie cuda wyłącznie przez pryzmat własnej mitologii (Dz 14, 8-18).\n\n**Kontekst historyczny:** Listra była rzymską kolonią wojskową w Likaonii. Choć istniała tam mniejszość żydowska, miasto nie posiadało synagogi, co zmusiło Pawła do głoszenia Ewangelii bezpośrednio na placach publicznych bezpośrednio wśród pogan.",
-      "biblicalText": "**8** W Listrze mieszkał pewien człowiek o bezwładnych nogach, kaleka od urodzenia, który nigdy nie chodził. **9** Słuchał on przemówienia Pawła; ten spojrzał na niego uważnie i widząc, że ma wiarę potrzebną do uzdrowienia, **10** zawołał głośno: Stań prosto na nogach! A on zerwał się i zaczął chodzić.",
+      "biblicalText": "",
       "iconName": "Sparkles",
       "chronologyOrder": 5
     },
@@ -117,8 +117,8 @@ export const paul1Journey: Journey = {
       "periodLabel": "Góry i Azja Mniejsza",
       "bibleRef": "Dz 14, 23. 27",
       "desc": "Krzepienie uczniów, ustanowienie prezbiterów (starszych) i powrót do macierzystego Kościoła.",
-      "fullDesc": "Apostołowie wracali przez te same miasta, umacniając duchowo nowo założone gminy. „Kiedy w każdym Kościele wśród modlitw i postów ustanowili im starszych, polecili ich Panu, w którego uwierzyli” (Dz 14, 23). Po powrocie do Antiochii Syryjskiej zwołali Kościół i opowiedzieli, jak wiele Bóg przez nich zdziałał oraz jak „otworzył poganom podwoje wiary” (Dz 14, 27).",
-      "biblicalText": "**23** Kiedy w każdym Kościele wśród modlitw i postów ustanowili im starszych, polecili ich Panu, w którego uwierzyli. **27** Kiedy przybyli i zebrali [miejscowy] Kościół, opowiedzieli, jak wiele Bóg przez nich zdziałał i jak otworzył poganom podwoje wiary.",
+      "fullDesc": "Apostołowie wracali przez te same miasta, umacniając duchowo nowo założone gminy. W każdym z lokalnych Kościołów wśród modlitw i postów ustanowili starszych (prezbiterów) i zawierzyli wspólnoty Panu (Dz 14, 23). Po powrocie do Antiochii Syryjskiej zwołali Kościół i opowiedzieli, jak wiele Bóg przez nich zdziałał oraz jak otworzył drogę wiary także narodom pogańskim (Dz 14, 27).",
+      "biblicalText": "",
       "iconName": "CheckCircle",
       "chronologyOrder": 6
     }

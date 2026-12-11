@@ -1,5 +1,17 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { useModalAccessibility } from '../lib/useModalAccessibility';
+import {
+  BT_FULL_TEXT_ENABLED,
+  BT_LICENSE_STATUS,
+  ESRI_LICENSE_STATUS,
+} from '../lib/contentCompliance';
+import { safeStorage } from '../lib/safeStorage';
+import {
+  getOfflineCachePreview,
+  clearOfflineCaches,
+  type OfflineCachePreview,
+  type OfflineCacheClearResult,
+} from '../lib/offlineCache';
 import { 
   X, 
   BookOpen, 
@@ -11,20 +23,70 @@ import {
   FileText,
   User,
   Mail,
-  GraduationCap
+  GraduationCap,
+  Database,
+  Trash2,
+  CheckCircle2,
+  AlertTriangle
 } from 'lucide-react';
 
 interface AboutDialogProps {
   onClose: () => void;
 }
 
-type TabType = 'about' | 'author' | 'updates' | 'terms' | 'license';
+type TabType = 'about' | 'author' | 'updates' | 'terms' | 'license' | 'privacy';
+
+function formatBytesPl(bytes: number | null): string {
+  if (bytes === null || !Number.isFinite(bytes)) return 'brak danych';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
 
 export default function AboutDialog({ onClose }: AboutDialogProps) {
   const [activeTab, setActiveTab] = useState<TabType>('about');
+  const [cachePreview, setCachePreview] = useState<OfflineCachePreview | null>(null);
+  const [isLoadingPreview, setIsLoadingPreview] = useState(false);
+  const [isConfirmingCacheClear, setIsConfirmingCacheClear] = useState(false);
+  const [isClearingCache, setIsClearingCache] = useState(false);
+  const [clearResult, setClearResult] = useState<OfflineCacheClearResult | null>(null);
+  const [settingsClearedCount, setSettingsClearedCount] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useModalAccessibility(dialogRef, onClose);
+
+  const refreshCachePreview = useCallback(async () => {
+    setIsLoadingPreview(true);
+    try {
+      const preview = await getOfflineCachePreview();
+      setCachePreview(preview);
+    } finally {
+      setIsLoadingPreview(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeTab === 'privacy') {
+      void refreshCachePreview();
+    }
+  }, [activeTab, refreshCachePreview]);
+
+  const handleConfirmClearOfflineCache = async () => {
+    setIsClearingCache(true);
+    try {
+      const result = await clearOfflineCaches();
+      setClearResult(result);
+      setIsConfirmingCacheClear(false);
+      await refreshCachePreview();
+    } finally {
+      setIsClearingCache(false);
+    }
+  };
+
+  const handleClearAppSettings = () => {
+    const removed = safeStorage.clearAppStorage();
+    setSettingsClearedCount(removed);
+  };
 
   const tabs: { id: TabType; label: string; icon: any }[] = [
     { id: 'about', label: 'O programie', icon: BookOpen },
@@ -32,6 +94,7 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
     { id: 'updates', label: 'Aktualizacje', icon: RefreshCw },
     { id: 'terms', label: 'Regulamin', icon: FileText },
     { id: 'license', label: 'Licencja', icon: ShieldCheck },
+    { id: 'privacy', label: 'Dane i licencje', icon: Database },
   ];
 
   return (
@@ -118,10 +181,13 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                 </div>
                 <h3 className="font-serif text-xl font-bold text-[#2a2a1e]">Interaktywny Przewodnik Geograficzny</h3>
                 <p className="text-sm leading-relaxed text-[#4a4a35] font-serif">
-                  Wizualny program <strong>„Krainy Pisma Świętego”</strong> to nowoczesne dzieło multimedialne, stworzone w celu wiernego odwzorowania historycznego, topograficznego i teologicznego wymiaru tekstów biblijnych. Odniesienia oraz pełne teksty biblijne przy stacjach oparte są na <strong>Biblii Tysiąclecia (wyd. V)</strong>. Uwaga: oficjalny tekst liturgiczny podaje Lekcjonarz mszalny i może się nieznacznie różnić od tekstu Biblii Tysiąclecia.
+                  Wizualny program <strong>„Krainy Pisma Świętego”</strong> to nowoczesne dzieło multimedialne, stworzone w celu wiernego odwzorowania historycznego, topograficznego i teologicznego wymiaru opisów biblijnych. Odniesienia wersetów (sigla) przy stacjach wskazują na <strong>Biblię Tysiąclecia (wyd. V)</strong>.{' '}
+                  {BT_FULL_TEXT_ENABLED
+                    ? 'Uwaga: oficjalny tekst liturgiczny podaje Lekcjonarz mszalny i może się nieznacznie różnić od tekstu Biblii Tysiąclecia.'
+                    : `Pełny tekst przekładu oraz dosłowne cytaty są wyłączone z publicznej dystrybucji do czasu potwierdzenia pisemnej licencji wydawcy (${BT_LICENSE_STATUS}).`}
                 </p>
                 <p className="text-sm leading-relaxed text-[#4a4a35]">
-                  Aplikacja łączy zaawansowaną technologię kartograficzną z głęboką analizą egzegetyczną. Trasy takie jak wędrówka Abrahama z Haranu do Kanaanu, 40-letnia wędrówka Mojżesza przez Synaj oraz cudowne wydarzenia z Ewangelii są tu usystematyzowane chronologicznie i osadzone na rzeczywistych współrzędnych geograficznych.
+                  Aplikacja łączy interaktywną kartografię z autorskimi streszczeniami i kontekstem biblijno-historycznym. Trasy takie jak wędrówka Abrahama z Haranu do Kanaanu, wyjście Izraela z Egiptu oraz wydarzenia Ewangelii są usystematyzowane chronologicznie i osadzone na współrzędnych geograficznych.
                 </p>
                 
                 <div className="p-4 bg-[#f4f2ea]/60 rounded-lg border border-[#e5e5d1] space-y-3">
@@ -130,19 +196,22 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                   </h4>
                   <ul className="text-xs text-[#5a5a40] space-y-2 leading-relaxed">
                     <li>
-                      📖 <strong>Teksty Pisma Świętego:</strong> Odniesienia oraz pełne fragmenty biblijne oparte są na <span className="text-[#a64d32] font-semibold">Biblii Tysiąclecia (wyd. V)</span>. Uwaga: oficjalny tekst liturgiczny podaje Lekcjonarz mszalny i może się nieznacznie różnić od tekstu Biblii Tysiąclecia.
+                      📖 <strong>Odniesienia Pisma Świętego:</strong> Sigla biblijne przy stacjach odsyłają do <span className="text-[#a64d32] font-semibold">Biblii Tysiąclecia (wyd. V)</span>. {BT_FULL_TEXT_ENABLED ? 'Oficjalny tekst liturgiczny podaje Lekcjonarz mszalny.' : `Status praw do publikacji pełnego przekładu: ${BT_LICENSE_STATUS}.`}
                     </li>
                     <li>
-                      🛡 <strong>Informacje Teologiczno-Historyczne:</strong> Opracowane z użyciem narzędzi AI (m.in. <a href="https://www.magisterium.com/pl" target="_blank" rel="noopener noreferrer" className="text-[#a64d32] font-semibold underline hover:text-[#2a2a1e] transition-colors">Magisterium AI</a>); wymagają weryfikacji redakcyjnej.
+                      🗺 <strong>Mapy i warstwy zewnętrzne:</strong> Podkład główny dostarcza <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="text-[#a64d32] font-semibold underline hover:text-[#2a2a1e] transition-colors">OpenStreetMap (ODbL)</a> przez host <code className="font-mono">tile.openstreetmap.org</code>. Warstwa satelitarna Esri: {ESRI_LICENSE_STATUS}.
                     </li>
                     <li>
-                      💻 <strong>Projekt i Rozwój Oprogramowania:</strong> Pełny projekt techniczny, algorytmy ruchu, interaktywne osie czasu oraz całość działania aplikacji powstały za pomocą platformy <span className="text-[#a64d32] font-semibold">Google AI Studio</span>.
+                      🛡 <strong>Informacje Teologiczno-Historyczne:</strong> Autorskie opracowania redakcyjne wspomagane narzędziami AI (m.in. <a href="https://www.magisterium.com/pl" target="_blank" rel="noopener noreferrer" className="text-[#a64d32] font-semibold underline hover:text-[#2a2a1e] transition-colors">Magisterium AI</a>); wymagają weryfikacji redakcyjnej.
+                    </li>
+                    <li>
+                      💻 <strong>Projekt i Rozwój Oprogramowania:</strong> Kod aplikacji, interfejs i osie czasu powstały przy wsparciu <span className="text-[#a64d32] font-semibold">Google AI Studio</span>; szczegółowy wykaz bibliotek open source znajduje się w zakładce <em>Dane i licencje</em>.
                     </li>
                   </ul>
                 </div>
 
                 <blockquote className="p-3 bg-[#fcfbf7] border-l-4 border-[#a64d32] rounded-r-lg text-xs italic font-serif text-[#5a5a40]">
-                  „Kto ma uszy do słuchania, niechaj słucha!” (Mk 4, 9)
+                  Uważna lektura i rozważanie Słowa Bożego w geografii historii zbawienia (por. Mk 4, 9).
                 </blockquote>
               </div>
             )}
@@ -220,11 +289,11 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                       <span className="text-xs font-bold text-[#a64d32]">Wersja {__APP_VERSION__} (Aktualna)</span>
                       <span className="text-xs bg-parchment-200 px-1.5 py-0.5 rounded text-[#5a5a40] font-mono">Bieżąca</span>
                     </div>
-                    <h4 className="text-xs font-bold text-[#2a2a1e]">Stabilizacja Mapy, Walidacja Danych, Quiz i Dostępność</h4>
+                    <h4 className="text-xs font-bold text-[#2a2a1e]">Bezpieczeństwo, Zgodność Licencyjna, Mapowanie OSM i Magazynowanie Danych</h4>
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
-                      • <strong>Stabilizacja mapy i sygnalizacja błędów kafli:</strong> Oparto cykl życia mapy Leaflet wyłącznie na publicznym API, dodano baner ostrzegawczy przy problemach z pobieraniem kafelków (z przyciskiem <em>Ponów</em> i powrotem na warstwę <em>Karta</em>) oraz doprecyzowano zasady offline PWA dla OpenStreetMap i Esri.<br/>
-                      • <strong>Walidator danych tras i obsługa błędów:</strong> Wprowadzono sprawdzanie spójności wszystkich 23 tras biblijnych (ID, współrzędne, okresy, chronologia) oraz poprawiono utrzymanie komunikatu błędu przy nieudanym wczytaniu trasy.<br/>
-                      • <strong>Quiz, dostępność i testy integracyjne:</strong> Przeniesiono tasowanie odpowiedzi miniquizu z <code className="font-mono">useMemo</code> do jawnego stanu, naprawiono utrzymanie fokusu w oknach dialogowych, wzmocniono atrybuty ARIA i kontrast WCAG AA oraz rozszerzono pakiet testów automatycznych (54 testy).
+                      • <strong>Zgodność prawno-licencyjna treści:</strong> Zachowano model samych odniesień biblijnych (<code className="font-mono">bibleRef</code>) z autorskimi streszczeniami bez tekstu Biblii Tysiąclecia oraz przygotowano wymienny moduł <code className="font-mono">optionalBiblicalTexts.ts</code> do ewentualnego podłączenia licencjonowanego przekładu w przyszłości.<br/>
+                      • <strong>Dostawcy map i PWA:</strong> Przełączono OpenStreetMap na dokładny endpoint <code className="font-mono">tile.openstreetmap.org</code>, wyłączono na stałe warstwę satelitarną Esri (<code className="font-mono">VITE_ENABLE_ESRI_SATELLITE=false</code> domyślnie) i ukryto ją w interfejsie mapy oraz dodano czyszczenie pamięci offline oddzielone od ustawień użytkownika.<br/>
+                      • <strong>Hardening i łańcuch dostaw:</strong> Wzmocniono walidację <code className="font-mono">safeStorage</code>, konstrukcję DOM markerów Leaflet (anty-XSS), kontrolę czystości artefaktu <code className="font-mono">dist/</code>, generowanie SBOM CycloneDX oraz przypięcie akcji CI do pełnych SHA.
                     </p>
                   </div>
 
@@ -366,7 +435,7 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                     <p className="text-xs text-[#5a5a40] leading-relaxed">
                       • <strong>Wędrówki Proroka Ognia:</strong> Stworzono nowy, wielkoobszarowy szlak kartograficzny opisujący dramatyczne życie Eliasza – od wyżyn górzystego Gileadu, przez Fenicję (Sareptę) i tętniącą życiem stolicę Samarii, po krańce Półwyspu Synaj (Horeb) i widowiskowy finał nad rzeką Jordan.<br/>
                       • <strong>Wymiar Geograficzno-Archeologiczny:</strong> Ukazano obronny charakter Samarii (stolicy Achaba), oazowy charakter Beer-Szeby (bramy pustyni Negew), oraz historyczne pasmo Karmelu z ołtarzem <em>El-Muhraqa</em>, gdzie ogień strawił zroszoną ofiarę.<br/>
-                      • <strong>Symbole Teologiczne:</strong> Dodano unikalne oznaczenia zaopatrzenia (dzban wdowy w Sarepcie, potok Kerit i posiłek u kruków) oraz nowej formuły intymnego objawienia się Boga w cichym „szmerze łagodnego powiewu” chroniącym w grocie Horebu.
+                      • <strong>Symbole Teologiczne:</strong> Dodano unikalne oznaczenia zaopatrzenia (dzban wdowy w Sarepcie, potok Kerit i posiłek u kruków) oraz nowej formuły intymnego objawienia się Boga w delikatnym powiewie na górze Horeb.
                     </p>
                   </div>
 
@@ -599,9 +668,9 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
                     Korzystanie z podstawowych funkcji programu jest całkowicie bezpłatne i nie wymaga rejestracji, zarówno podczas studiowania indywidualnego, jak i w zorganizowanych grupach wyznaniowych bądź szkolnych.
                   </p>
 
-                  <p><strong>§4. Odpowiedzialność</strong></p>
+                  <p><strong>§4. Odpowiedzialność i status źródeł</strong></p>
                   <p className="pl-3">
-                    Dołożono wszelkich starań, aby prezentowane dane geograficzne, historyczne oraz wersety biblijne były precyzyjne i zgodne z V wydaniem Biblii Tysiąclecia. Nie ponosi się jednak odpowiedzialności za ewentualne rozbieżności interpretacyjne ani kartograficzne.
+                    Dołożono wszelkich starań, aby prezentowane dane geograficzne, historyczne oraz odniesienia do Pisma Świętego były precyzyjne. Nie ponosi się jednak odpowiedzialności za ewentualne rozbieżności interpretacyjne ani kartograficzne. Ze względu na brak potwierdzonej licencji na publiczną dystrybucję pełnego przekładu BT wyd. V oraz podkładów satelitarnych Esri, w aplikacji prezentowane są odniesienia siglowe, autorskie streszczenia oraz warstwa OpenStreetMap.
                   </p>
                 </div>
               </div>
@@ -612,34 +681,233 @@ export default function AboutDialog({ onClose }: AboutDialogProps) {
               <div className="space-y-4 animate-fade-in">
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-[#a64d32]/10 text-[#a64d32] border border-[#a64d32]/25">
                   <Scale className="w-3.5 h-3.5" />
-                  Warunki Licencyjne i Autorskie
+                  Warunki Licencyjne i Rozdział Praw
                 </div>
-                <h3 className="font-serif text-xl font-bold text-[#2a2a1e] text-red-950">Licencja Użytkowania Edukacyjnego</h3>
+                <h3 className="font-serif text-xl font-bold text-[#2a2a1e]">Rozdział praw: kod, treści autorskie i zasoby zewnętrzne</h3>
                 
-                <div className="p-4 bg-amber-50 rounded-lg border border-amber-200 space-y-3">
+                <div className="p-4 bg-amber-50 rounded-lg border border-amber-200 space-y-2.5">
                   <h4 className="text-xs uppercase font-bold text-[#a64d32] tracking-wider">
-                    Darmowy Użytek Edukacyjny i Osobisty
+                    Kod własny i treści autorskie (mgr Krzysztof Jureczek)
                   </h4>
                   <p className="text-xs text-amber-950 font-serif leading-relaxed">
-                    Niniejszy program udostępnia się <strong>całkowicie bezpłatnie</strong> do użytku dydaktycznego w szkolnych placówkach oświatowych (lekcje religii, historii, katecheza), podczas zorganizowanych zajęć parafialnych, w seminariach duchownych oraz na potrzeby <strong>indywidualnego i domowego studiowania</strong> Pisma Świętego.
+                    Aplikacja jest udostępniana bezpłatnie do użytku edukacyjnego i katechetycznego w szkołach, parafiach, seminariach oraz w studium osobistym. Własny kod aplikacji, autorskie streszczenia stacji, opisy historyczne oraz zestawy pytań quizowych pozostają własnością autora (kontakt: <a href="mailto:kjureczek@proton.me" className="underline font-semibold">kjureczek@proton.me</a>). Zabrania się ich nieuprawnionego kopiowania lub dalszej komercyjnej dystrybucji bez pisemnej zgody autora.
                   </p>
                 </div>
 
-                <div className="p-4 bg-red-50/70 border border-red-200 rounded-lg space-y-2.5">
-                  <h4 className="text-xs uppercase font-bold text-red-800 tracking-wider">
-                    Surowy Zakaz Kopiowania i Modyfikacji
+                <div className="p-4 bg-[#f4f2ea]/70 border border-[#e5e5d1] rounded-lg space-y-2 text-xs text-[#4a4a35] leading-relaxed">
+                  <h4 className="text-xs uppercase font-bold text-[#2a2a1e] tracking-wider">
+                    Zasoby osób trzecich, biblioteki i mapy (odrębny status prawny)
                   </h4>
-                  <p className="text-xs text-red-900 leading-relaxed">
-                    <strong>Wszelkie prawa autorskie do tego oprogramowania są zastrzeżone.</strong> Zabrania się kopiowania, powielania, dystrybuowania kodu źródłowego, elementów interfejsu graficznego, unikalnych zestawień współrzędnych i opisów bez uprzedniej <strong>pisemnej zgody</strong>. 
-                  </p>
-                  <p className="text-xs text-red-900 leading-relaxed font-semibold">
-                    Zabrania się dekompilowania, tworzenia dzieł zależnych oraz modyfikowania struktury programu bez pisemnego uprawnienia.
-                  </p>
+                  <ul className="list-disc pl-4 space-y-1.5">
+                    <li>
+                      <strong>Biblioteki i fonty open source:</strong> Zależności aplikacji (m.in. React, Leaflet, Lucide, pakiety <code className="font-mono">@fontsource</code>) podlegają własnym licencjom (MIT, BSD-2-Clause, Apache-2.0, ISC, OFL-1.1 itd.) opisanym w pliku <code className="font-mono">THIRD_PARTY_NOTICES.md</code>. Brak ogólnej licencji open source obejmującej całość repozytorium.
+                    </li>
+                    <li>
+                      <strong>Kafle mapowe OpenStreetMap:</strong> Dane mapowe udostępniane na licencji <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline text-[#a64d32] font-semibold">ODbL © OpenStreetMap contributors</a>, zgodnie z <a href="https://operations.osmfoundation.org/policies/tiles/" target="_blank" rel="noopener noreferrer" className="underline text-[#a64d32] font-semibold">OSMF Tile Usage Policy</a>.
+                    </li>
+                    <li>
+                      <strong>Warstwa satelitarna Esri World Imagery:</strong> Wyłączona na stałe w domyślnej konfiguracji (<em>{ESRI_LICENSE_STATUS}</em>) i ukryta w interfejsie mapy. Ewentualne włączenie po zakupie licencji opisano w <code className="font-mono">README.md</code>; kafle Esri nie są przechowywane offline.
+                    </li>
+                    <li>
+                      <strong>Biblia Tysiąclecia (wyd. V, Wydawnictwo Pallottinum):</strong> Status publikacji pełnych tekstów i dosłownych cytatów: <strong>{BT_LICENSE_STATUS}</strong> (wyłączone z publicznej dystrybucji; w aplikacji prezentowane są wyłącznie odniesienia siglowe oraz autorskie streszczenia).
+                    </li>
+                  </ul>
                 </div>
 
                 <p className="text-xs text-[#6b6b52] font-sans text-center pt-2">
-                  Copyright © 2026 mgr Krzysztof Jureczek · Krainy Pisma Świętego. Wszystkie prawa zastrzeżone.
+                  Copyright © 2026 mgr Krzysztof Jureczek · Krainy Pisma Świętego. Wszelkie prawa do treści autorskich zastrzeżone.
                 </p>
+              </div>
+            )}
+
+            {/* TAB 6: Data, Privacy & Offline Cache */}
+            {activeTab === 'privacy' && (
+              <div className="space-y-5 animate-fade-in">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-[#5a5a40]/10 text-[#5a5a40] border border-[#5a5a40]/25">
+                  <Database className="w-3.5 h-3.5" aria-hidden="true" />
+                  Prywatność, Rejestry i Pamięć Offline
+                </div>
+                <h3 className="font-serif text-xl font-bold text-[#2a2a1e]">Dane lokalne, pamięć offline PWA i dokumenty zgodności</h3>
+
+                {/* Privacy & Storage summary */}
+                <div className="p-4 bg-[#f4f2ea]/60 rounded-lg border border-[#e5e5d1] space-y-2 text-xs text-[#4a4a35] leading-relaxed">
+                  <h4 className="text-xs uppercase font-bold text-[#2a2a1e] tracking-wider border-b border-[#e5e5d1] pb-1.5">
+                    Co aplikacja zapisuje na urządzeniu
+                  </h4>
+                  <p>
+                    Aplikacja nie posiada backendu, kont użytkowników, ciasteczek śledzących ani analityki. Lokalnie używane są wyłącznie dwie rozdzielone warstwy przeglądarki:
+                  </p>
+                  <ul className="list-disc pl-4 space-y-1">
+                    <li>
+                      <strong><code className="font-mono">localStorage</code> (tylko 3 krótkie ustawienia):</strong> informacja o obejrzeniu samouczka (<code className="font-mono">gospel_map_tutorial_seen</code>), okna O programie (<code className="font-mono">gospel_map_about_seen</code>) oraz identyfikator wybranego polskiego głosu lektora (<code className="font-mono">gospel_map_voice_uri</code>). Status trwałego zapisu: <strong>{safeStorage.isPersistent() ? 'aktywny' : 'tryb sesyjny w pamięci (localStorage zablokowane)'}</strong>.
+                    </li>
+                    <li>
+                      <strong>Cache Storage (PWA / Workbox):</strong> pliki statyczne interfejsu oraz do 120 ostatnio wyświetlonych kafli mapy OpenStreetMap (maks. 14 dni). Kafle Esri ani pełne teksty BT wyd. V nie są zapisywane offline.
+                    </li>
+                    <li>
+                      <strong>Połączenia zewnętrzne:</strong> wyłącznie pobieranie wyświetlanych kafli mapy z <code className="font-mono">https://tile.openstreetmap.org/</code> (z nagłówkiem <code className="font-mono">Referrer-Policy: strict-origin-when-cross-origin</code>) oraz opcjonalne otwarcie zewnętrznych linków po kliknięciu użytkownika.
+                    </li>
+                  </ul>
+                </div>
+
+                {/* Interactive Offline Cache Management */}
+                <div
+                  id="about-offline-cache-section"
+                  className="p-4 bg-[#fcfbf7] rounded-lg border border-[#e5e5d1] space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2 border-b border-[#e5e5d1] pb-1.5">
+                    <h4 className="text-xs uppercase font-bold text-[#2a2a1e] tracking-wider">
+                      Zarządzanie pamięcią offline (PWA)
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={() => void refreshCachePreview()}
+                      disabled={isLoadingPreview}
+                      className="text-xs font-mono font-semibold text-[#5a5a40] hover:text-[#2a2a1e] underline cursor-pointer disabled:opacity-50"
+                    >
+                      {isLoadingPreview ? 'Sprawdzanie...' : 'Odśwież stan'}
+                    </button>
+                  </div>
+
+                  {cachePreview ? (
+                    <div className="space-y-2 text-xs text-[#4a4a35]">
+                      {!cachePreview.supported ? (
+                        <p className="text-[#6b6b52]">
+                          Interfejs Cache Storage nie jest dostępny w tym środowisku przeglądarki.
+                        </p>
+                      ) : cachePreview.caches.length === 0 ? (
+                        <p className="text-[#5a5a40]">
+                          Brak zapisanych zasobów offline aplikacji lub kafli mapy w Cache Storage (0 wpisów).
+                        </p>
+                      ) : (
+                        <div className="space-y-1.5">
+                          <p className="font-semibold text-[#2a2a1e]">
+                            Zasoby wykryte w Cache Storage ({cachePreview.totalEntries} wpisów):
+                          </p>
+                          <ul className="list-disc pl-4 space-y-1 text-xs font-mono text-[#5a5a40]">
+                            {cachePreview.caches.map((item) => (
+                              <li key={item.name}>
+                                {item.name} ({item.category === 'osm-tiles' ? 'kafle OSM' : 'zasoby aplikacji PWA'}) — {item.entryCount} wpisów
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {cachePreview.estimate.supported && (
+                        <p className="text-[11px] text-[#6b6b52] font-mono">
+                          Szacowane użycie pamięci witryny (Storage API): {formatBytesPl(cachePreview.estimate.usageBytes)} / {formatBytesPl(cachePreview.estimate.quotaBytes)}
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-[#6b6b52]">Trwa sprawdzanie pamięci offline...</p>
+                  )}
+
+                  {clearResult && (
+                    <div
+                      id="about-offline-cache-cleared-msg"
+                      role="status"
+                      className="p-2.5 rounded-md bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-start gap-2"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>
+                        Usunięto {clearResult.deletedEntries} wpisów z pamięci offline ({clearResult.deletedCacheNames.length} zasobów Cache Storage). Twoje ustawienia (samouczek, wybrany głos lektora) zostały zachowane.
+                      </span>
+                    </div>
+                  )}
+
+                  {isConfirmingCacheClear ? (
+                    <div
+                      id="about-offline-cache-confirm-box"
+                      className="p-3 rounded-md bg-amber-50 border border-amber-300 space-y-2 text-xs text-amber-950"
+                    >
+                      <div className="flex items-start gap-2">
+                        <AlertTriangle className="w-4 h-4 text-[#a64d32] shrink-0 mt-0.5" aria-hidden="true" />
+                        <div className="space-y-1">
+                          <p className="font-bold">Potwierdź usunięcie pamięci offline</p>
+                          <p>
+                            Zostaną usunięte wyłącznie zasoby Cache Storage ({cachePreview?.caches.length ?? 0} pamięć/pamięci, {cachePreview?.totalEntries ?? 0} wpisów: pliki PWA i zapisane kafle OSM). Zapamiętane ustawienia w <code className="font-mono">localStorage</code> pozostaną nienaruszone.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          id="about-confirm-clear-cache-btn"
+                          onClick={() => void handleConfirmClearOfflineCache()}
+                          disabled={isClearingCache}
+                          className="px-3 py-1.5 rounded bg-[#a64d32] hover:bg-[#8f3e27] text-white font-bold cursor-pointer disabled:opacity-50"
+                        >
+                          {isClearingCache ? 'Czyszczenie...' : 'Potwierdź usunięcie'}
+                        </button>
+                        <button
+                          type="button"
+                          id="about-cancel-clear-cache-btn"
+                          onClick={() => setIsConfirmingCacheClear(false)}
+                          className="px-3 py-1.5 rounded bg-white border border-[#dcdcc5] text-[#5a5a40] hover:text-[#2a2a1e] font-semibold cursor-pointer"
+                        >
+                          Anuluj
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        id="about-clear-offline-cache-btn"
+                        onClick={() => {
+                          setClearResult(null);
+                          setIsConfirmingCacheClear(true);
+                        }}
+                        disabled={!cachePreview?.supported || (cachePreview?.caches.length ?? 0) === 0}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#a64d32]/40 bg-white text-[#a64d32] hover:bg-[#a64d32]/5 text-xs font-bold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Wyczyść pamięć offline</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        id="about-clear-settings-btn"
+                        onClick={handleClearAppSettings}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#dcdcc5] bg-white text-[#5a5a40] hover:bg-[#f2f0e9] text-xs font-semibold cursor-pointer"
+                      >
+                        <span>Resetuj lokalne ustawienia (3 klucze)</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {settingsClearedCount !== null && (
+                    <p id="about-settings-cleared-msg" className="text-[11px] text-[#5a5a40]" role="status">
+                      Usunięto klucze ustawień aplikacji z localStorage (wyczyszczono zapisanych kluczy: {settingsClearedCount}); pamięć offline pozostała bez zmian.
+                    </p>
+                  )}
+                </div>
+
+                {/* Documentation index */}
+                <div className="p-4 bg-[#f4f2ea]/60 rounded-lg border border-[#e5e5d1] space-y-2.5">
+                  <h4 className="text-xs uppercase font-bold text-[#2a2a1e] tracking-wider border-b border-[#e5e5d1] pb-1.5">
+                    Dokumentacja prawna i techniczna w repozytorium
+                  </h4>
+                  <ul className="text-xs text-[#4a4a35] space-y-1.5 leading-relaxed">
+                    <li>
+                      📄 <code className="font-mono font-semibold text-[#a64d32]">THIRD_PARTY_NOTICES.md</code> — pełny wykaz wszystkich 616 pakietów produkcyjnych i deweloperskich wraz z wersją, licencją SPDX, źródłem i obowiązkami atrybucji.
+                    </li>
+                    <li>
+                      📄 <code className="font-mono font-semibold text-[#a64d32]">docs/rejestr-praw-do-tresci.md</code> — rejestr praw do treści (kod własny, opracowania autorskie, BT wyd. V: <em>{BT_LICENSE_STATUS}</em>, OSM, Esri, fonty).
+                    </li>
+                    <li>
+                      📄 <code className="font-mono font-semibold text-[#a64d32]">docs/polityka-prywatnosci.md</code> — opis lokalnych preferencji, braku analityki i komunikacji z zewnętrznymi serwerami mapowymi.
+                    </li>
+                    <li>
+                      📄 <code className="font-mono font-semibold text-[#a64d32]">docs/architektura-magazynowania-danych.md</code> — macierz odpowiedzialności warstw <code className="font-mono">localStorage</code> / <code className="font-mono">IndexedDB</code> / <code className="font-mono">Cache Storage</code> / moduły statyczne.
+                    </li>
+                    <li>
+                      📄 <code className="font-mono font-semibold text-[#a64d32]">docs/dostawcy-map-i-offline.md</code> oraz <code className="font-mono font-semibold text-[#a64d32]">docs/naglowki-hostingu.md</code> — polityka kafli OSM/Esri oraz zalecane nagłówki HTTP serwera.
+                    </li>
+                  </ul>
+                </div>
               </div>
             )}
 

@@ -62,23 +62,25 @@ describe('Walidator danych tras (validateJourney)', () => {
     expect(fields).toContain('period');
   });
 
-  it('wykrywa pustą tablicę events oraz brak wymaganych pól wydarzenia bez modyfikacji danych', () => {
+  it('wykrywa pustą tablicę events, brak wymaganych pól oraz naruszenia trybu zgodności BT bez modyfikacji danych', () => {
     const emptyEvents: Journey = {
       ...structuredClone(introJourney),
       events: [],
     };
     expect(validateJourney(emptyEvents).map((i) => i.field)).toContain('events');
 
-    const missingFields: Journey = structuredClone(introJourney);
-    const originalLat = missingFields.events[0].lat;
-    missingFields.events[0] = {
-      ...missingFields.events[0],
+    const invalidFields: Journey = structuredClone(introJourney);
+    const originalLat = invalidFields.events[0].lat;
+    invalidFields.events[0] = {
+      ...invalidFields.events[0],
       bibleRef: '   ',
-      biblicalText: '',
+      biblicalText: '**1** Nieautoryzowany tekst',
+      fullDesc: `${invalidFields.events[0].fullDesc}\n\n**Czytanie (Rdz 1, 1):** test`,
     };
-    const issues = validateJourney(missingFields);
-    expect(issues.some((i) => i.eventId === missingFields.events[0].id && i.field === 'bibleRef')).toBe(true);
-    expect(issues.some((i) => i.eventId === missingFields.events[0].id && i.field === 'biblicalText')).toBe(true);
-    expect(missingFields.events[0].lat).toBe(originalLat);
+    const issues = validateJourney(invalidFields);
+    expect(issues.some((i) => i.eventId === invalidFields.events[0].id && i.field === 'bibleRef')).toBe(true);
+    expect(issues.some((i) => i.eventId === invalidFields.events[0].id && i.field === 'biblicalText')).toBe(true);
+    expect(issues.some((i) => i.eventId === invalidFields.events[0].id && i.field === 'fullDesc')).toBe(true);
+    expect(invalidFields.events[0].lat).toBe(originalLat);
   });
 });

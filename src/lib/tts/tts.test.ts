@@ -244,31 +244,42 @@ describe('Dignified prosody & voice selection', () => {
 
   it('buildBiblicalSpeechSegments usuwa numery wersetów, zapowiada księgi (w tym z cyfrą) i dodaje pauzy', () => {
     const multiText =
-      '**1 Mch 1, 1-2**\n**1** Aleksander podbił kraje.\n\n**Ps 122, 1**\n**1** Uradowałem się.';
+      '**1 Mch 1, 1-2**\n**1** Pierwsze zdanie testowe.\n\n**Ps 122, 1**\n**1** Drugie zdanie testowe.';
     const segs = buildBiblicalSpeechSegments('1 Mch 1, 1-2; Ps 122, 1', multiText);
 
     expect(segs[0].text).toContain('Czytanie: Pierwsza Księga Machabejska');
     expect(segs[0].pauseAfterMs).toBe(DIGNIFIED_PAUSES_MS.refAnnouncement);
-    expect(segs[1].text).toBe('Aleksander podbił kraje.');
+    expect(segs[1].text).toBe('Pierwsze zdanie testowe.');
     expect(segs[1].pauseAfterMs).toBe(DIGNIFIED_PAUSES_MS.scriptureBlock);
     expect(segs[2].text).toContain('Czytanie: Księga Psalmów');
-    expect(segs[3].text).toBe('Uradowałem się.');
+    expect(segs[3].text).toBe('Drugie zdanie testowe.');
+    expect(buildBiblicalSpeechSegments('Ps 122, 1', '')).toEqual([]);
   });
 
-  it('buildGuidedStationSegments łączy opis stacji, pauzę kontemplacyjną i pełny tekst biblijny', () => {
+  it('buildGuidedStationSegments łączy opis stacji, pauzę kontemplacyjną i tekst biblijny lub działa dla samego opisu przy pustym biblicalText', () => {
     const segs = buildGuidedStationSegments({
       name: 'Jerozolima',
       desc: 'Stolica pokoju.',
       fullDesc: 'Pierwsze zdanie. Drugie zdanie.\n\nDrugi akapit.',
       bibleRef: 'Ps 122, 1',
-      biblicalText: '**1** Uradowałem się.',
+      biblicalText: '**1** Przykładowe zdanie testowe.',
     });
 
     const leadIdx = segs.findIndex((s) => s.text.includes('Drugi akapit.'));
     expect(leadIdx).toBeGreaterThan(0);
     expect(segs[leadIdx].pauseAfterMs).toBe(DIGNIFIED_PAUSES_MS.scriptureLeadIn);
     expect(segs[leadIdx + 1].text).toContain('Czytanie: Księga Psalmów');
-    expect(segs[segs.length - 1].text).toBe('Uradowałem się.');
+    expect(segs[segs.length - 1].text).toBe('Przykładowe zdanie testowe.');
+
+    const summaryOnlySegs = buildGuidedStationSegments({
+      name: 'Jerozolima',
+      desc: 'Stolica pokoju.',
+      fullDesc: 'Kontekst historyczny.',
+      bibleRef: 'Ps 122, 1',
+      biblicalText: '',
+    });
+    expect(summaryOnlySegs.length).toBeGreaterThan(0);
+    expect(summaryOnlySegs.some((s) => s.text.includes('Czytanie:'))).toBe(false);
   });
 
   it('buildSummarySpeechSegments przypisuje dłuższą pauzę po tytule stacji', () => {
